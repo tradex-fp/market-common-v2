@@ -22,10 +22,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.StringUtils;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.PrintWriter;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -200,7 +198,7 @@ public class MarketInit {
                 }).collect(Collectors.toList());
         String fileName = conf.getSymbolStaticFile();
         File file = new File(fileName);
-        try (PrintWriter out = new PrintWriter(file)) {
+        try (PrintWriter out = new PrintWriter(new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8), true)) {
             out.print(objectMapper.writeValueAsString(list));
         } catch (FileNotFoundException | JsonProcessingException e) {
             throw new RuntimeException(e);
