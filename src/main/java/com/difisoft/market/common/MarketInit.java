@@ -71,17 +71,20 @@ public class MarketInit {
     public void init(Collection<SymbolInfo> symbolInfoList) {
         kafkaSender.send("marketInit", "/startInit", "");
 
-        log.warn("check roller data...");
-        AtomicInteger rollerCount = new AtomicInteger();
-        Map<String, SymbolInfoRoller> symbolInfoRollerMap = this.symbolInfoRollerRepository.findAll().stream().
-                collect(Collectors.toMap(SymbolInfoRoller::getId, Function.identity()));
-        log.warn("total roller: {}", symbolInfoRollerMap.size());
-        symbolInfoList.forEach(it -> {
-            SymbolInfoRoller roller = symbolInfoRollerMap.get(it.getId());
-            if (roller != null) {
-                it.update(roller);
-            }
-        });
+        try {
+            log.warn("check roller data...");
+            Map<String, SymbolInfoRoller> symbolInfoRollerMap = this.symbolInfoRollerRepository.findAll().stream().
+                    collect(Collectors.toMap(SymbolInfoRoller::getId, Function.identity()));
+            log.warn("total roller: {}", symbolInfoRollerMap.size());
+            symbolInfoList.forEach(it -> {
+                SymbolInfoRoller roller = symbolInfoRollerMap.get(it.getId());
+                if (roller != null) {
+                    it.update(roller);
+                }
+            });
+        } catch (Exception e) {
+            log.error("fail to get roller data", e);
+        }
 
         Map<String, SymbolInfo> oldSymbolInfoMap = this.symbolInfoRepository.findAll().stream().
                 collect(Collectors.toMap(SymbolInfo::getId, Function.identity()));
