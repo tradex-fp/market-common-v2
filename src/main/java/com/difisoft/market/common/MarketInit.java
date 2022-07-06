@@ -6,6 +6,7 @@ import com.difisoft.market.common.constants.RedisConstant;
 import com.difisoft.market.common.repository.IndexStockListRepository;
 import com.difisoft.market.common.repository.SymbolDailyRepository;
 import com.difisoft.market.common.repository.SymbolInfoRepository;
+import com.difisoft.market.common.repository.SymbolInfoRollerRepository;
 import com.difisoft.market.model.common.RefreshNotify;
 import com.difisoft.market.model.constant.Constants;
 import com.difisoft.market.model.constant.IndexTypeEnum;
@@ -15,6 +16,7 @@ import com.difisoft.market.model.v2.MarketDataResponse;
 import com.difisoft.market.model.v2.db.IndexStockList;
 import com.difisoft.market.model.v2.db.SymbolDaily;
 import com.difisoft.market.model.v2.db.SymbolInfo;
+import com.difisoft.market.model.v2.db.SymbolInfoRoller;
 import com.difisoft.redis.RedisDao;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -24,9 +26,11 @@ import org.springframework.util.StringUtils;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.sql.Wrapper;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -42,6 +46,8 @@ public class MarketInit {
     private final FileService fileService;
     private final SymbolDailyRepository symbolDailyRepository;
 
+    private final SymbolInfoRollerRepository symbolInfoRollerRepository;
+
     public MarketInit(RedisDao redisDao,
                       SymbolInfoRepository symbolInfoRepository,
                       IndexStockListRepository indexStockListRepository,
@@ -49,6 +55,7 @@ public class MarketInit {
                       Conf conf,
                       ObjectMapper objectMapper,
                       FileService fileService,
+                      SymbolInfoRollerRepository symbolInfoRollerRepository,
                       SymbolDailyRepository symbolDailyRepository) {
         this.redisDao = redisDao;
         this.symbolInfoRepository = symbolInfoRepository;
@@ -58,10 +65,24 @@ public class MarketInit {
         this.objectMapper = objectMapper;
         this.fileService = fileService;
         this.symbolDailyRepository = symbolDailyRepository;
+        this.symbolInfoRollerRepository = symbolInfoRollerRepository;
     }
 
     public void init(Collection<SymbolInfo> symbolInfoList) {
         kafkaSender.send("marketInit", "/startInit", "");
+
+        log.warn("check roller data...");
+        AtomicInteger rollerCount = new AtomicInteger();
+        Map<String, SymbolInfoRoller> symbolInfoRollerMap = this.symbolInfoRollerRepository.findAll().stream().
+                collect(Collectors.toMap(SymbolInfoRoller::getId, Function.identity()));
+        log.warn("total roller: {}", symbolInfoRollerMap.size());
+        symbolInfoList.forEach(it -> {
+            SymbolInfoRoller roller = symbolInfoRollerMap.get(it.getId());
+            if (roller != null) {
+                it.update(roller);
+            }
+        });
+
         Map<String, SymbolInfo> oldSymbolInfoMap = this.symbolInfoRepository.findAll().stream().
                 collect(Collectors.toMap(SymbolInfo::getId, Function.identity()));
         List<String> addedSymbols = new ArrayList<>();
