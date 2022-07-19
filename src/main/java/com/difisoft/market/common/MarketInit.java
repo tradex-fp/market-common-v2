@@ -26,11 +26,9 @@ import org.springframework.util.StringUtils;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
-import java.sql.Wrapper;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -116,6 +114,7 @@ public class MarketInit {
     }
 
     private void updateRedisData(Collection<SymbolInfo> symbolInfoList) {
+        redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_INFO);
         redisDao.saveToMap(RedisConstant.REDIS_KEY_SYMBOL_INFO, symbolInfoList, SymbolInfo::getId);
     }
 
@@ -152,11 +151,6 @@ public class MarketInit {
                     if (v1.getType() == v2.getType()) {
                         if (v1.getType() == SymbolTypeEnum.INDEX) {
                             return v1.getIsHighlight().compareTo(v2.getIsHighlight());
-                        } else if (v1.getType() == SymbolTypeEnum.FUTURES) {
-                            if (v1.getCode().startsWith("VN") && v2.getCode().startsWith("GB")) {
-                                return -1;
-                            }
-                            return 0;
                         } else {
                             return v1.getCode().compareTo(v2.getCode());
                         }
