@@ -8,4 +8,9 @@ public interface RedisConstant {
     String REDIS_KEY_SYMBOL_QUOTE = "realtime_listQuote";
     String REDIS_KEY_SYMBOL_BID_OFFER = "realtime_listBidOffer";
     String REDIS_KEY_SYMBOL_QUOTE_MINUTE = "realtime_listQuoteMinute";
+
+    String REDIS_KEY_SYMBOL_BID_OFFER_ODD_LOT = "realtime_listBidOfferOddLot";
+    String REDIS_KEY_DEAL_NOTICE = "realtime_listDealNotice";
+    String REDIS_KEY_ADVERTISED = "realtime_listAdvertised";
+    String REDIS_KEY_MARKET_STATUS = "realtime_mapMarketStatus";
 }

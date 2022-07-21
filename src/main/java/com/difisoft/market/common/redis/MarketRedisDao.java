@@ -1,0 +1,139 @@
+package com.difisoft.market.common.redis;
+
+import com.difisoft.market.common.constants.RedisConstant;
+import com.difisoft.market.model.v2.db.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class MarketRedisDao {
+    private final com.difisoft.redis.RedisDao redisDao;
+
+    @Autowired
+    public MarketRedisDao(com.difisoft.redis.RedisDao redisDao) {
+        this.redisDao = redisDao;
+    }
+
+    public List<SymbolInfo> getAllSymbolInfo() {
+        return this.redisDao.hGetAll(RedisConstant.REDIS_KEY_SYMBOL_INFO, SymbolInfo.class);
+    }
+
+    public List<MarketStatus> getAllMarketStatus() {
+        return this.redisDao.hGetAll(RedisConstant.REDIS_KEY_MARKET_STATUS, MarketStatus.class);
+    }
+
+    public List<SymbolDaily> getAllSymbolDaily() {
+        return this.redisDao.hGetAll(RedisConstant.REDIS_KEY_SYMBOL_DAILY, SymbolDaily.class);
+    }
+
+    public List<ForeignerDaily> getAllForeignerDaily() {
+        return this.redisDao.hGetAll(RedisConstant.REDIS_KEY_FOREIGNER_DAILY, ForeignerDaily.class);
+    }
+
+    public List<SymbolQuote> getAllSymbolQuote(String code) {
+        return this.redisDao.listAll(RedisConstant.REDIS_KEY_SYMBOL_QUOTE + "_" + code, SymbolQuote.class);
+    }
+
+    public List<BidOffer> getAllBidOffer(String code) {
+        return this.redisDao.listAll(RedisConstant.REDIS_KEY_SYMBOL_BID_OFFER + "_" + code, BidOffer.class);
+    }
+
+    public List<SymbolQuoteMinute> getAllSymbolQuoteMinute(String code) {
+        return this.redisDao.listAll(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_MINUTE + "_" + code, SymbolQuoteMinute.class);
+    }
+
+    public List<Advertised> getAllAdvertised(String marketType) {
+        return this.redisDao.listAll(RedisConstant.REDIS_KEY_ADVERTISED + "_" + marketType, Advertised.class);
+    }
+
+    public List<DealNotice> getAllDealNotice(String marketType) {
+        return this.redisDao.listAll(RedisConstant.REDIS_KEY_DEAL_NOTICE + "_" + marketType, DealNotice.class);
+    }
+
+
+    public SymbolDaily getSymbolDaily(String code) {
+        return this.redisDao.hGet(RedisConstant.REDIS_KEY_SYMBOL_DAILY, code, SymbolDaily.class);
+    }
+
+    public ForeignerDaily getForeignerDaily(String code) {
+        return this.redisDao.hGet(RedisConstant.REDIS_KEY_FOREIGNER_DAILY, code, ForeignerDaily.class);
+    }
+
+    public SymbolQuoteMinute popSymbolQuoteMinute(String code) {
+        return this.redisDao.leftPop(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_MINUTE + "_" + code, SymbolQuoteMinute.class);
+    }
+
+    public void setSymbolInfo(SymbolInfo symbolInfo) {
+        this.redisDao.saveToMap(RedisConstant.REDIS_KEY_SYMBOL_INFO, symbolInfo.getCode(), symbolInfo);
+    }
+
+    public void setSymbolDaily(SymbolDaily symbolDaily) {
+        this.redisDao.saveToMap(RedisConstant.REDIS_KEY_SYMBOL_DAILY, symbolDaily.getCode(), symbolDaily);
+    }
+
+    public void setForeignerDaily(ForeignerDaily foreignerDaily) {
+        this.redisDao.saveToMap(RedisConstant.REDIS_KEY_FOREIGNER_DAILY, foreignerDaily.getCode(), foreignerDaily);
+    }
+
+    public void addSymbolQuoteMinute(SymbolQuoteMinute symbolQuoteMinute) {
+        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_MINUTE + "_" + symbolQuoteMinute.getCode(), symbolQuoteMinute);
+    }
+
+    public void addSymbolQuote(SymbolQuote symbolQuote) {
+        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE + "_" + symbolQuote.getCode(), symbolQuote);
+    }
+
+    public void addBidOffer(BidOffer bidOffer) {
+        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_BID_OFFER + "_" + bidOffer.getCode(), bidOffer);
+    }
+
+    public void addBidOfferOddLot(BidOfferOddLot bidOffer) {
+        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_BID_OFFER_ODD_LOT + "_" + bidOffer.getCode(), bidOffer);
+    }
+
+    public void addDealNotice(DealNotice dealNotice) {
+        this.redisDao.leftPush(RedisConstant.REDIS_KEY_DEAL_NOTICE + "_" + dealNotice.getCode(), dealNotice);
+    }
+
+    public void addAdvertised(Advertised advertised) {
+        this.redisDao.leftPush(RedisConstant.REDIS_KEY_ADVERTISED + "_" + advertised.getMarketType(), advertised);
+    }
+
+    public void setMarketStatus(MarketStatus marketStatus) {
+        this.redisDao.saveToMap(RedisConstant.REDIS_KEY_MARKET_STATUS, marketStatus.getId(), marketStatus);
+    }
+
+    public void clearSymbolInfo() {
+        this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_INFO);
+    }
+
+    public void clearSymbolDaily() {
+        this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_DAILY);
+    }
+
+    public void clearForeignerDaily() {
+        this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_FOREIGNER_DAILY);
+    }
+
+    public void clearSymbolQuote(String symbol) {
+        this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_QUOTE + "_" + symbol);
+    }
+
+    public void clearDealNotice(String marketType) {
+        this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_DEAL_NOTICE + "_" + marketType);
+    }
+
+    public void clearAdvertised(String marketType) {
+        this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_ADVERTISED + "_" + marketType);
+    }
+
+    public void clearSymbolQuoteMinute(String symbol) {
+        this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_MINUTE + "_" + symbol);
+    }
+
+    public void clearBidOffer(String symbol) {
+        this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_BID_OFFER + "_" + symbol);
+    }
+}
