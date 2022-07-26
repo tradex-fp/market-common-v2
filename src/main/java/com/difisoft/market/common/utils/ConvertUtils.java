@@ -81,8 +81,8 @@ public class ConvertUtils {
         info.setUpdatedBy(symbolQuote.getClass().getSimpleName());
         info.setQuoteSequence(info.getQuoteSequence() == null ? 1 : (info.getQuoteSequence() + 1));
         info.setSessions(null);
-        double high = (info.getHigh() != null) ? Math.max(info.getHigh(), symbolQuote.getHigh()) : symbolQuote.getHigh();
-        double low = (info.getLow() != null && info.getLow() > 0)
+        Double high = (info.getHigh() != null) ? Math.max(info.getHigh(), symbolQuote.getHigh()) : symbolQuote.getHigh();
+        Double low = (info.getLow() != null && info.getLow() > 0)
                 ? Math.min(info.getLow(), symbolQuote.getLow())
                 : symbolQuote.getLow();
         info.setOpen(symbolQuote.getOpen());
