@@ -679,6 +679,12 @@ public class ConvertUtils {
             if (extraQuote.getLow() != null) {
                 daily.setLow(extraQuote.getLow());
             }
+            if (extraQuote.getINav() != null) {
+                daily.setINav(extraQuote.getINav());
+            }
+            if (extraQuote.getIIndexValue() != null) {
+                daily.setIIndexValue(extraQuote.getIIndexValue());
+            }
         }
     }
 
