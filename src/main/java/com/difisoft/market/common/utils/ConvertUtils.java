@@ -714,5 +714,7 @@ public class ConvertUtils {
         daily.setTradingVolume(symbolInfo.getTradingVolume());
         daily.setCreatedAt(date);
         daily.setUpdatedAt(date);
+        daily.setINav(symbolInfo.getINav());
+        daily.setIIndexValue(symbolInfo.getIIndexValue());
     }
 }
