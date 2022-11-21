@@ -679,8 +679,8 @@ public class ConvertUtils {
             if (extraQuote.getLow() != null) {
                 daily.setLow(extraQuote.getLow());
             }
-            if (extraQuote.getINav() != null) {
-                daily.setINav(extraQuote.getINav());
+            if (extraQuote.getINAV() != null) {
+                daily.setINAV(extraQuote.getINAV());
             }
             if (extraQuote.getIIndexValue() != null) {
                 daily.setIIndexValue(extraQuote.getIIndexValue());
@@ -714,7 +714,7 @@ public class ConvertUtils {
         daily.setTradingVolume(symbolInfo.getTradingVolume());
         daily.setCreatedAt(date);
         daily.setUpdatedAt(date);
-        daily.setINav(symbolInfo.getINav());
+        daily.setINAV(symbolInfo.getINAV());
         daily.setIIndexValue(symbolInfo.getIIndexValue());
     }
 }
