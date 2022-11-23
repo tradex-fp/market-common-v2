@@ -143,7 +143,6 @@ public class ConvertUtils {
 
     public static void updateByExtraQuote(SymbolInfo info, SymbolInfo extraQuote) {
         info.setUpdatedBy(extraQuote.getClass().getSimpleName());
-
         // extra 1: HOSE_LE
         if (extraQuote.getTradingVolume() != null && extraQuote.getTradingVolume() > 0) {
             if (extraQuote.getTradingVolume() >= info.getTradingVolume()) {
@@ -232,6 +231,14 @@ public class ConvertUtils {
         }
         if (extraQuote.getBreakEven() != null) {
             info.setBreakEven(extraQuote.getBreakEven());
+        }
+
+        // iNAV
+        if (extraQuote.getINAV() != null) {
+            info.setINAV(extraQuote.getINAV());
+        }
+        if (extraQuote.getIIndexValue() != null) {
+            info.setIIndexValue(extraQuote.getIIndexValue());
         }
     }
 
