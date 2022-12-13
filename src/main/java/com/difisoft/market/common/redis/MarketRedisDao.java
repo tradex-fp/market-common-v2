@@ -2,6 +2,7 @@ package com.difisoft.market.common.redis;
 
 import com.difisoft.market.common.constants.RedisConstant;
 import com.difisoft.market.model.v2.db.*;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -83,6 +84,14 @@ public class MarketRedisDao {
 
     public void addSymbolQuote(SymbolQuote symbolQuote) {
         this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE + "_" + symbolQuote.getCode(), symbolQuote);
+    }
+
+    public void addSymbolQuoteWrongOrder(SymbolQuote symbolQuote) {
+        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_WRONG_ORDER + "_" + symbolQuote.getCode(), symbolQuote);
+    }
+
+    public void setCurrentQuoteMinute(SymbolQuoteMinute quoteMinute) throws JsonProcessingException {
+        this.redisDao.set(RedisConstant.REDIS_KEY_SYMBOL_CURRENT_MINUTE + "_" + quoteMinute.getCode(), quoteMinute);
     }
 
     public void addBidOffer(BidOffer bidOffer) {
