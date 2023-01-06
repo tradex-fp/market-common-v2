@@ -34,7 +34,6 @@ public abstract class MonitorThreadHandler<T, H extends ThreadHandler<T>> extend
         for (int i = 0; i < noOfThreads; i++) {
             threads.add(i, this.createThread(i));
         }
-        AtomicInteger index = new AtomicInteger(0);
         this.getOrderSymbols().forEach(it -> this.threadHandlerMap.put(it, this.getNextThread()));
         threads.forEach(t -> new Thread(t).start());
     }

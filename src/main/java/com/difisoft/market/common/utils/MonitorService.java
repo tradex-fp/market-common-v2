@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,7 +49,7 @@ class CodeInfo {
 
 @Data
 class Db {
-    private List<String> orders;
+    private List<String> orders = new ArrayList<>();
 }
 
 public class MonitorService<T> {
