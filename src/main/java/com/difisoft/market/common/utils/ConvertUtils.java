@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.function.BiFunction;
 
 public class ConvertUtils {
     private static final Logger log = LoggerFactory.getLogger(ConvertUtils.class);
@@ -81,10 +82,8 @@ public class ConvertUtils {
         info.setUpdatedBy(symbolQuote.getClass().getSimpleName());
         info.setQuoteSequence(info.getQuoteSequence() == null ? 1 : (info.getQuoteSequence() + 1));
         info.setSessions(null);
-        Double high = (info.getHigh() != null) ? Math.max(info.getHigh(), symbolQuote.getHigh()) : symbolQuote.getHigh();
-        Double low = (info.getLow() != null && info.getLow() > 0)
-                ? Math.min(info.getLow(), symbolQuote.getLow())
-                : symbolQuote.getLow();
+        Double high = nonNull(info.getHigh(), symbolQuote.getHigh(), Math::max);
+        Double low = nonNull(info.getLow(), symbolQuote.getLow(), Math::min);
         info.setOpen(symbolQuote.getOpen());
         info.setHigh(high);
         info.setLow(low);
@@ -723,5 +722,9 @@ public class ConvertUtils {
         daily.setUpdatedAt(date);
         daily.setINAV(symbolInfo.getINAV());
         daily.setIIndexValue(symbolInfo.getIIndexValue());
+    }
+
+    private static <T> T nonNull(T v1, T v2, BiFunction<T, T, T> selector) {
+        return v1 != null ? (v2 != null ? selector.apply(v1, v2) : v1) : v2;
     }
 }
