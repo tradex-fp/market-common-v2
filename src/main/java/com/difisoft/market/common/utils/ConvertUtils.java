@@ -84,12 +84,32 @@ public class ConvertUtils {
         info.setSessions(null);
         Double high = nonNull(info.getHigh(), symbolQuote.getHigh(), Math::max);
         Double low = nonNull(info.getLow(), symbolQuote.getLow(), Math::min);
-        info.setOpen(symbolQuote.getOpen());
         info.setHigh(high);
         info.setLow(low);
+        if (symbolQuote.getOpen() == null && (info.getOpen() == null || info.getOpen() == 0.0)) {
+            info.setOpen(symbolQuote.getLast());
+        } else {
+            info.setOpen(symbolQuote.getOpen());
+        }
         info.setLast(symbolQuote.getLast());
-        info.setChange(symbolQuote.getChange());
-        info.setRate(symbolQuote.getRate());
+        if (symbolQuote.getChange() == null || symbolQuote.getChange() == 0.0) {
+            if (symbolQuote.getLast() != null && info.getReferencePrice() != null) {
+                info.setChange(symbolQuote.getLast() - info.getReferencePrice());
+            } else {
+                info.setChange(0.0);
+            }
+        } else {
+            info.setChange(symbolQuote.getChange());
+        }
+        if (symbolQuote.getRate() == null || symbolQuote.getRate() == 0.0) {
+            if (symbolQuote.getLast() != null && info.getReferencePrice() != null) {
+                info.setRate((symbolQuote.getLast() - info.getReferencePrice()) / info.getReferencePrice() * 100);
+            } else {
+                info.setRate(0.0);
+            }
+        } else {
+            info.setRate(symbolQuote.getRate());
+        }
         info.setTradingVolume(symbolQuote.getTradingVolume());
         info.setTradingValue(symbolQuote.getTradingValue());
         info.setUpdatedAt(new Date());
