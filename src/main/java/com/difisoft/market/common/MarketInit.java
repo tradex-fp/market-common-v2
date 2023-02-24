@@ -118,7 +118,11 @@ public class MarketInit {
         redisDao.saveToMap(RedisConstant.REDIS_KEY_SYMBOL_INFO, symbolInfoList, SymbolInfo::getId);
     }
 
-    private void updateIndexStockList(Collection<SymbolInfo> symbolInfoList) {
+    public void updateIndexStockList(Collection<SymbolInfo> symbolInfoList) {
+        updateIndexStockList(symbolInfoList, indexStockListRepository, conf);
+    }
+
+    public static void updateIndexStockList(Collection<SymbolInfo> symbolInfoList, IndexStockListRepository indexStockListRepository, Conf conf) {
         List<String> hnxStockList = new ArrayList<>();
         List<String> hoseStockList = new ArrayList<>();
         List<String> upcomStockList = new ArrayList<>();
@@ -146,7 +150,11 @@ public class MarketInit {
         indexStockListRepository.insert(upcomIndexStockList);
     }
 
-    private void uploadMarketDataFile(Collection<SymbolInfo> symbolInfos) {
+    public void uploadMarketDataFile(Collection<SymbolInfo> symbolInfos) {
+        MarketInit.uploadMarketDataFile(symbolInfos, objectMapper, fileService, conf);
+    }
+
+    public static void uploadMarketDataFile(Collection<SymbolInfo> symbolInfos, ObjectMapper objectMapper, FileService fileService, Conf conf) {
         List<MarketDataResponse> list = symbolInfos.stream().sorted((v1, v2) -> {
                     if (v1.getType() == v2.getType()) {
                         if (v1.getType() == SymbolTypeEnum.INDEX) {
@@ -270,11 +278,11 @@ public class MarketInit {
         this.redisDao.saveToMap(Constants.REDIS_KEY_SYMBOL_DAILY, symbolDailyList, SymbolDaily::getCode);
     }
 
-    private SimpleDateFormat getDateFormat() {
+    private static SimpleDateFormat getDateFormat() {
         return new SimpleDateFormat("yyyyMMdd");
     }
 
-    private SimpleDateFormat getDateTimeFormat() {
+    private static SimpleDateFormat getDateTimeFormat() {
         return new SimpleDateFormat("yyyyMMddHHmmss");
     }
 }
