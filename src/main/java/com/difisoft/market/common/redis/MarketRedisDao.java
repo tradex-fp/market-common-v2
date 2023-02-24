@@ -52,6 +52,13 @@ public class MarketRedisDao {
         return this.redisDao.listAll(RedisConstant.REDIS_KEY_DEAL_NOTICE + "_" + marketType, DealNotice.class);
     }
 
+    public SymbolStatistic getStatistic(String code) {
+        return this.redisDao.hGet(RedisConstant.REDIS_KEY_SYMBOL_STATISTIC, code, SymbolStatistic.class);
+    }
+
+    public void setStatistic(String code, SymbolStatistic symbolStatistic) {
+        this.redisDao.saveToMap(RedisConstant.REDIS_KEY_SYMBOL_STATISTIC, code, symbolStatistic);
+    }
 
     public SymbolDaily getSymbolDaily(String code) {
         return this.redisDao.hGet(RedisConstant.REDIS_KEY_SYMBOL_DAILY, code, SymbolDaily.class);

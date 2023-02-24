@@ -13,4 +13,5 @@ public interface RedisConstant {
     String REDIS_KEY_DEAL_NOTICE = "realtime_listDealNotice";
     String REDIS_KEY_ADVERTISED = "realtime_listAdvertised";
     String REDIS_KEY_MARKET_STATUS = "realtime_mapMarketStatus";
+    String REDIS_KEY_SYMBOL_STATISTIC = "realtime_statistic";
 }
