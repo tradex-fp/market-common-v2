@@ -173,4 +173,8 @@ public class MarketRedisDao {
     public void clearBidOffer(String symbol) {
         this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_BID_OFFER + "_" + symbol);
     }
+
+    public void clearMarketStatistic(){
+        this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_STATISTIC);
+    }
 }
