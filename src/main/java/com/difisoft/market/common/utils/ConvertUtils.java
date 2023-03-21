@@ -137,7 +137,7 @@ public class ConvertUtils {
             info.setUnchangedCount(symbolQuote.getUnchangedCount());
         }
         if (info.getType().equals(SymbolTypeEnum.FUTURES)) {
-            if (symbolQuote.getBasis() > 0) {
+            if (symbolQuote.getBasis() != null) {
                 info.setBasis(symbolQuote.getBasis());
             }
         }
