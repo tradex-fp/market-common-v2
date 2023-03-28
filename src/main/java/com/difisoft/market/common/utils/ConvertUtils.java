@@ -144,7 +144,9 @@ public class ConvertUtils {
         if (!info.getType().equals(SymbolTypeEnum.INDEX)) {
             info.setBidPrice(symbolQuote.getBidPrice());
             info.setOfferPrice(symbolQuote.getOfferPrice());
-            info.setAveragePrice(symbolQuote.getAveragePrice());
+            if (symbolQuote.getAveragePrice() != null && symbolQuote.getAveragePrice() > 0) {
+                info.setAveragePrice(symbolQuote.getAveragePrice());
+            }
             info.setHighTime(symbolQuote.getHighTime());
             info.setLowTime(symbolQuote.getLowTime());
             info.setTotalBidVolume(symbolQuote.getTotalBidVolume());
