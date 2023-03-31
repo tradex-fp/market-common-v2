@@ -153,8 +153,12 @@ public class ConvertUtils {
             info.setTotalOfferVolume(symbolQuote.getTotalOfferVolume());
             info.setMatchedBy(symbolQuote.getMatchedBy());
             info.setMatchingVolume(symbolQuote.getMatchingVolume());
-            info.setForeignerBuyVolume(symbolQuote.getForeignerBuyVolume());
-            info.setForeignerSellVolume(symbolQuote.getForeignerSellVolume());
+            if(symbolQuote.getForeignerBuyVolume() != null && symbolQuote.getForeignerBuyVolume() > 0) {
+                info.setForeignerBuyVolume(symbolQuote.getForeignerBuyVolume());
+            }
+            if(symbolQuote.getForeignerSellVolume() != null && symbolQuote.getForeignerSellVolume() > 0) {
+                info.setForeignerSellVolume(symbolQuote.getForeignerSellVolume());
+            }
             if (info.getLowPrice52Week() != null && info.getHighPrice52Week() != null) {
                 info.setHighPrice52Week(info.getHighPrice52Week() < symbolQuote.getHigh() ? symbolQuote.getHigh() : info.getHighPrice52Week());
                 info.setHighPrice52Week(info.getLowPrice52Week() > symbolQuote.getLow() || info.getLowPrice52Week() == 0 ? symbolQuote.getLow() : info.getLowPrice52Week());
