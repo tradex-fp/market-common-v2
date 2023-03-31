@@ -202,9 +202,9 @@ public class ConvertUtils {
         }
 
         // basis by VN30 quote
-        // if (extraQuote.getBasis() != null) {
-        //     info.setBasis(extraQuote.getBasis());
-        // }
+        if (extraQuote.getBasis() != null) {
+            info.setBasis(extraQuote.getBasis());
+        }
 
         // si_message (HNXStockInfo)
         if (extraQuote.getTotalBidVolume() != null) {
