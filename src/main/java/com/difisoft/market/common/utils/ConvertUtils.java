@@ -108,8 +108,12 @@ public class ConvertUtils {
         } else {
             info.setRate(symbolQuote.getRate());
         }
-        info.setTradingVolume(symbolQuote.getTradingVolume());
-        info.setTradingValue(symbolQuote.getTradingValue());
+        if (symbolQuote.getTradingVolume() != null && symbolQuote.getTradingVolume() > 0) {
+            info.setTradingVolume(symbolQuote.getTradingVolume());
+        }
+        if (symbolQuote.getTradingValue() != null && symbolQuote.getTradingValue() > 0) {
+            info.setTradingValue(symbolQuote.getTradingValue());
+        }
         info.setUpdatedAt(new Date());
         info.setSequence(symbolQuote.getSequence());
         info.setTime(symbolQuote.getTime());
@@ -212,32 +216,32 @@ public class ConvertUtils {
             }
         }
         // extra 2: HOSE_TR + extra 3: HOSE_PO
-        if (extraQuote.getForeignerBuyVolume() != null) {
+        if (extraQuote.getForeignerBuyVolume() != null && extraQuote.getForeignerBuyVolume() > 0) {
             info.setForeignerBuyVolume(extraQuote.getForeignerBuyVolume());
         }
-        if (extraQuote.getForeignerSellVolume() != null) {
+        if (extraQuote.getForeignerSellVolume() != null && extraQuote.getForeignerSellVolume() > 0) {
             info.setForeignerSellVolume(extraQuote.getForeignerSellVolume());
         }
-        if (extraQuote.getForeignerTotalRoom() != null) {
+        if (extraQuote.getForeignerTotalRoom() != null && extraQuote.getForeignerTotalRoom() > 0) {
             info.setForeignerTotalRoom(extraQuote.getForeignerTotalRoom());
         }
-        if (extraQuote.getForeignerCurrentRoom() != null) {
+        if (extraQuote.getForeignerCurrentRoom() != null && extraQuote.getForeignerCurrentRoom() > 0) {
             info.setForeignerCurrentRoom(extraQuote.getForeignerCurrentRoom());
         }
-        if (extraQuote.getExpectedPrice() != null) {
+        if (extraQuote.getExpectedPrice() != null && extraQuote.getExpectedPrice() > 0) {
             info.setExpectedPrice(extraQuote.getExpectedPrice());
         }
 
         // basis by VN30 quote
-        if (extraQuote.getBasis() != null) {
+        if (extraQuote.getBasis() != null && extraQuote.getBasis() != 0) {
             info.setBasis(extraQuote.getBasis());
         }
 
         // si_message (HNXStockInfo)
-        if (extraQuote.getTotalBidVolume() != null) {
+        if (extraQuote.getTotalBidVolume() != null && extraQuote.getTotalBidVolume() > 0) {
             info.setTotalBidVolume(extraQuote.getTotalBidVolume());
         }
-        if (extraQuote.getTotalOfferVolume() != null) {
+        if (extraQuote.getTotalOfferVolume() != null && extraQuote.getTotalOfferVolume() > 0) {
             info.setTotalOfferVolume(extraQuote.getTotalOfferVolume());
         }
 
@@ -331,10 +335,10 @@ public class ConvertUtils {
         if (symbolInfoUpdate.getRate() != null) {
             info.setRate(symbolInfoUpdate.getRate());
         }
-        if (symbolInfoUpdate.getTradingVolume() != null) {
+        if (symbolInfoUpdate.getTradingVolume() != null && symbolInfoUpdate.getTradingVolume() > 0) {
             info.setTradingVolume(symbolInfoUpdate.getTradingVolume());
         }
-        if (symbolInfoUpdate.getTradingValue() != null) {
+        if (symbolInfoUpdate.getTradingValue() != null && symbolInfoUpdate.getTradingValue() > 0) {
             info.setTradingValue(symbolInfoUpdate.getTradingValue());
         }
         if (StringUtils.isNotBlank(symbolInfoUpdate.getRefCode())) {
@@ -432,10 +436,10 @@ public class ConvertUtils {
             if (symbolInfoUpdate.getParValue() != null) {
                 info.setParValue(symbolInfoUpdate.getParValue());
             }
-            if (symbolInfoUpdate.getForeignerBuyVolume() != null) {
+            if (symbolInfoUpdate.getForeignerBuyVolume() != null && symbolInfoUpdate.getForeignerBuyVolume() > 0) {
                 info.setForeignerBuyVolume(symbolInfoUpdate.getForeignerBuyVolume());
             }
-            if (symbolInfoUpdate.getForeignerSellVolume() != null) {
+            if (symbolInfoUpdate.getForeignerSellVolume() != null && symbolInfoUpdate.getForeignerSellVolume() > 0) {
                 info.setForeignerSellVolume(symbolInfoUpdate.getForeignerSellVolume());
             }
             if (symbolInfoUpdate.getForeignerBuyValue() != null) {
