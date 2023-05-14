@@ -727,7 +727,7 @@ public class ConvertUtils {
                 && extraQuote.getTradingVolume() >= daily.getTradingVolume()) {
             daily.setTradingVolume(extraQuote.getTradingVolume());
             if (extraQuote.getTradingValue() != null) {
-                daily.setTradingVolume(extraQuote.getTradingValue().longValue());
+                daily.setTradingValue(extraQuote.getTradingValue());
             }
             if (extraQuote.getHigh() != null) {
                 daily.setHigh(extraQuote.getHigh());
