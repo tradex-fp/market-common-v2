@@ -23,6 +23,6 @@ public interface SymbolDailyRepository extends MongoRepository<SymbolDaily, Stri
         return findByDateRange(DateUtils.getStartOfDate(date), DateUtils.getEndOfDate(date));
     }
 
-    @Query(value = "{'code':{$in: ?0},'last': {$gt: 0}, 'date': {$lte: ?1}}", sort = "{'date': -1}")
+    @Query(value = "{'code':{$in: ?0},'last': {$gt: 0}, 'date': {$lte: ?1}}", sort = "{'date': 1}")
     List<SymbolDaily> findAllByCodeAndLastAndDate(List<String> ids,LocalDate date);
 }
