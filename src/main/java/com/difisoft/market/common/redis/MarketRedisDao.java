@@ -33,6 +33,14 @@ public class MarketRedisDao {
         return this.redisDao.hGet(RedisConstant.REDIS_KEY_SYMBOL_STATISTIC, code, SymbolStatistic.class);
     }
 
+    public List<ThemeStatistic> getAllThemeStatistic() {
+        return this.redisDao.hGetAll(RedisConstant.REDIS_KEY_THEME_STATISTIC, ThemeStatistic.class);
+    }
+
+    public ThemeStatistic getThemeStatistic(String code) {
+        return this.redisDao.hGet(RedisConstant.REDIS_KEY_THEME_STATISTIC, code, ThemeStatistic.class);
+    }
+
     public List<MarketStatus> getAllMarketStatus() {
         return this.redisDao.hGetAll(RedisConstant.REDIS_KEY_MARKET_STATUS, MarketStatus.class);
     }
@@ -76,6 +84,10 @@ public class MarketRedisDao {
 
     public void setStatistic(String code, SymbolStatistic symbolStatistic) {
         this.redisDao.saveToMap(RedisConstant.REDIS_KEY_SYMBOL_STATISTIC, code, symbolStatistic);
+    }
+
+    public void setThemeStatistic(String code, SymbolStatistic symbolStatistic) {
+        this.redisDao.saveToMap(RedisConstant.REDIS_KEY_THEME_STATISTIC, code, symbolStatistic);
     }
 
     public SymbolDaily getSymbolDaily(String code) {
@@ -176,5 +188,9 @@ public class MarketRedisDao {
 
     public void clearMarketStatistic(){
         this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_STATISTIC);
+    }
+
+    public void clearThemeStatistic(){
+        this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_THEME_STATISTIC);
     }
 }
