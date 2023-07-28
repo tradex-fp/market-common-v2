@@ -86,8 +86,8 @@ public class MarketRedisDao {
         this.redisDao.saveToMap(RedisConstant.REDIS_KEY_SYMBOL_STATISTIC, code, symbolStatistic);
     }
 
-    public void setThemeStatistic(String code, SymbolStatistic symbolStatistic) {
-        this.redisDao.saveToMap(RedisConstant.REDIS_KEY_THEME_STATISTIC, code, symbolStatistic);
+    public void setThemeStatistic(String code, ThemeStatistic themeStatistic) {
+        this.redisDao.saveToMap(RedisConstant.REDIS_KEY_THEME_STATISTIC, code, themeStatistic);
     }
 
     public SymbolDaily getSymbolDaily(String code) {
