@@ -12,9 +12,11 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 
 public class ConvertUtils {
     private static final Logger log = LoggerFactory.getLogger(ConvertUtils.class);
+
 
     public static void updateByQuote(ForeignerDaily fDaily, SymbolQuote symbolQuote) {
         fDaily.setForeignerBuyVolume(symbolQuote.getForeignerBuyVolume());
@@ -29,9 +31,10 @@ public class ConvertUtils {
         fDaily.setUpdatedAt(new Date());
     }
 
+
     public static void updateByExtraQuote(ForeignerDaily fDaily, SymbolInfo extraQuote) {
         if (extraQuote.getTradingVolume() == null) {
-            // extra 2: HOSE_TR + extra 3: HOSE_PO
+            // extra 2: HOSE_TR +  extra 3: HOSE_PO
             if (extraQuote.getForeignerBuyVolume() != null) {
                 fDaily.setForeignerBuyVolume(extraQuote.getForeignerBuyVolume());
             }
@@ -80,8 +83,8 @@ public class ConvertUtils {
         info.setUpdatedBy(symbolQuote.getClass().getSimpleName());
         info.setQuoteSequence(info.getQuoteSequence() == null ? 1 : (info.getQuoteSequence() + 1));
         info.setSessions(null);
-        Double high = nonNull(info.getHigh(), symbolQuote.getHigh(), Math::max);
-        Double low = nonNull(info.getLow(), symbolQuote.getLow(), Math::min);
+        Double high = nonNull(info.getHigh(), symbolQuote.getHigh(), Math::max, v -> v!= null && v != 0);
+        Double low = nonNull(info.getLow(), symbolQuote.getLow(), Math::min, v -> v!= null && v != 0);
         info.setHigh(high);
         info.setLow(low);
         if (symbolQuote.getOpen() == null && (info.getOpen() == null || info.getOpen() == 0.0)) {
@@ -108,12 +111,8 @@ public class ConvertUtils {
         } else {
             info.setRate(symbolQuote.getRate());
         }
-        if (symbolQuote.getTradingVolume() != null && symbolQuote.getTradingVolume() > 0) {
-            info.setTradingVolume(symbolQuote.getTradingVolume());
-        }
-        if (symbolQuote.getTradingValue() != null && symbolQuote.getTradingValue() > 0) {
-            info.setTradingValue(symbolQuote.getTradingValue());
-        }
+        info.setTradingVolume(symbolQuote.getTradingVolume());
+        info.setTradingValue(symbolQuote.getTradingValue());
         info.setUpdatedAt(new Date());
         info.setSequence(symbolQuote.getSequence());
         info.setTime(symbolQuote.getTime());
@@ -121,33 +120,15 @@ public class ConvertUtils {
         // stock + cw
         if (info.getType().equals(SymbolTypeEnum.STOCK) ||
                 info.getType().equals(SymbolTypeEnum.CW)) {
-            if (symbolQuote.getTurnoverRate() != null) {
-                info.setTurnoverRate(symbolQuote.getTurnoverRate());
-            }
-            if (symbolQuote.getForeignerMatchBuyValue() != null) {
-                info.setForeignerBuyValue(symbolQuote.getForeignerMatchBuyValue());
-            }
-            if (symbolQuote.getForeignerMatchSellValue() != null) {
-                info.setForeignerSellValue(symbolQuote.getForeignerMatchSellValue());
-            }
-            if (symbolQuote.getForeignerTotalRoom() != null) {
-                info.setForeignerTotalRoom(symbolQuote.getForeignerTotalRoom());
-            }
-            if (symbolQuote.getForeignerCurrentRoom() != null) {
-                info.setForeignerCurrentRoom(symbolQuote.getForeignerCurrentRoom());
-            }
-            if (symbolQuote.getBidVolume() != null) {
-                info.setBidVolume(symbolQuote.getBidVolume());
-            }
-            if (symbolQuote.getOfferVolume() != null) {
-                info.setOfferVolume(symbolQuote.getOfferVolume());
-            }
-            if (symbolQuote.getTotalBidCount() != null) {
-                info.setTotalBidCount(symbolQuote.getTotalBidCount());
-            }
-            if (symbolQuote.getTotalOfferCount() != null) {
-                info.setTotalOfferCount(symbolQuote.getTotalOfferCount());
-            }
+            info.setTurnoverRate(symbolQuote.getTurnoverRate());
+            info.setForeignerBuyValue(symbolQuote.getForeignerMatchBuyValue());
+            info.setForeignerSellValue(symbolQuote.getForeignerMatchSellValue());
+            info.setForeignerTotalRoom(symbolQuote.getForeignerTotalRoom());
+            info.setForeignerCurrentRoom(symbolQuote.getForeignerCurrentRoom());
+            info.setBidVolume(symbolQuote.getBidVolume());
+            info.setOfferVolume(symbolQuote.getOfferVolume());
+            info.setTotalBidCount(symbolQuote.getTotalBidCount());
+            info.setTotalOfferCount(symbolQuote.getTotalOfferCount());
         }
         if (info.getType().equals(SymbolTypeEnum.INDEX)) {
             info.setUpCount(symbolQuote.getUpCount());
@@ -157,38 +138,25 @@ public class ConvertUtils {
             info.setUnchangedCount(symbolQuote.getUnchangedCount());
         }
         if (info.getType().equals(SymbolTypeEnum.FUTURES)) {
-            if (symbolQuote.getBasis() != null) {
+            if (symbolQuote.getBasis() > 0) {
                 info.setBasis(symbolQuote.getBasis());
             }
         }
         if (!info.getType().equals(SymbolTypeEnum.INDEX)) {
             info.setBidPrice(symbolQuote.getBidPrice());
             info.setOfferPrice(symbolQuote.getOfferPrice());
-            if (symbolQuote.getAveragePrice() != null && symbolQuote.getAveragePrice() > 0) {
-                info.setAveragePrice(symbolQuote.getAveragePrice());
-            }
+            info.setAveragePrice(symbolQuote.getAveragePrice());
             info.setHighTime(symbolQuote.getHighTime());
             info.setLowTime(symbolQuote.getLowTime());
-            if (symbolQuote.getTotalBidVolume() != null && symbolQuote.getTotalBidVolume() > 0) {
-                info.setTotalBidVolume(symbolQuote.getTotalBidVolume());
-            }
-            if (symbolQuote.getTotalOfferVolume() != null && symbolQuote.getTotalOfferVolume() > 0) {
-                info.setTotalOfferVolume(symbolQuote.getTotalOfferVolume());
-            }
+            info.setTotalBidVolume(symbolQuote.getTotalBidVolume());
+            info.setTotalOfferVolume(symbolQuote.getTotalOfferVolume());
             info.setMatchedBy(symbolQuote.getMatchedBy());
             info.setMatchingVolume(symbolQuote.getMatchingVolume());
-            if (symbolQuote.getForeignerBuyVolume() != null && symbolQuote.getForeignerBuyVolume() > 0) {
-                info.setForeignerBuyVolume(symbolQuote.getForeignerBuyVolume());
-            }
-            if (symbolQuote.getForeignerSellVolume() != null && symbolQuote.getForeignerSellVolume() > 0) {
-                info.setForeignerSellVolume(symbolQuote.getForeignerSellVolume());
-            }
+            info.setForeignerBuyVolume(symbolQuote.getForeignerBuyVolume());
+            info.setForeignerSellVolume(symbolQuote.getForeignerSellVolume());
             if (info.getLowPrice52Week() != null && info.getHighPrice52Week() != null) {
-                info.setHighPrice52Week(info.getHighPrice52Week() < symbolQuote.getHigh() ? symbolQuote.getHigh()
-                        : info.getHighPrice52Week());
-                info.setHighPrice52Week(info.getLowPrice52Week() > symbolQuote.getLow() || info.getLowPrice52Week() == 0
-                        ? symbolQuote.getLow()
-                        : info.getLowPrice52Week());
+                info.setHighPrice52Week(info.getHighPrice52Week() < symbolQuote.getHigh() ? symbolQuote.getHigh() : info.getHighPrice52Week());
+                info.setHighPrice52Week(info.getLowPrice52Week() > symbolQuote.getLow() || info.getLowPrice52Week() == 0 ? symbolQuote.getLow() : info.getLowPrice52Week());
             }
         }
     }
@@ -215,35 +183,36 @@ public class ConvertUtils {
                 log.warn("ignore extra quote because of old tradingVolume");
             }
         }
-        // extra 2: HOSE_TR + extra 3: HOSE_PO
-        if (extraQuote.getForeignerBuyVolume() != null && extraQuote.getForeignerBuyVolume() > 0) {
+        // extra 2: HOSE_TR +  extra 3: HOSE_PO
+        if (extraQuote.getForeignerBuyVolume() != null) {
             info.setForeignerBuyVolume(extraQuote.getForeignerBuyVolume());
         }
-        if (extraQuote.getForeignerSellVolume() != null && extraQuote.getForeignerSellVolume() > 0) {
+        if (extraQuote.getForeignerSellVolume() != null) {
             info.setForeignerSellVolume(extraQuote.getForeignerSellVolume());
         }
-        if (extraQuote.getForeignerTotalRoom() != null && extraQuote.getForeignerTotalRoom() > 0) {
+        if (extraQuote.getForeignerTotalRoom() != null) {
             info.setForeignerTotalRoom(extraQuote.getForeignerTotalRoom());
         }
-        if (extraQuote.getForeignerCurrentRoom() != null && extraQuote.getForeignerCurrentRoom() > 0) {
+        if (extraQuote.getForeignerCurrentRoom() != null) {
             info.setForeignerCurrentRoom(extraQuote.getForeignerCurrentRoom());
         }
-        if (extraQuote.getExpectedPrice() != null && extraQuote.getExpectedPrice() > 0) {
+        if (extraQuote.getExpectedPrice() != null) {
             info.setExpectedPrice(extraQuote.getExpectedPrice());
         }
 
         // basis by VN30 quote
-        if (extraQuote.getBasis() != null && extraQuote.getBasis() != 0) {
+        if (extraQuote.getBasis() != null) {
             info.setBasis(extraQuote.getBasis());
         }
 
         // si_message (HNXStockInfo)
-        if (extraQuote.getTotalBidVolume() != null && extraQuote.getTotalBidVolume() > 0) {
+        if (extraQuote.getTotalBidVolume() != null) {
             info.setTotalBidVolume(extraQuote.getTotalBidVolume());
         }
-        if (extraQuote.getTotalOfferVolume() != null && extraQuote.getTotalOfferVolume() > 0) {
+        if (extraQuote.getTotalOfferVolume() != null) {
             info.setTotalOfferVolume(extraQuote.getTotalOfferVolume());
         }
+
 
         // ep_message
         if (extraQuote.getExpectedPrice() != null) {
@@ -296,10 +265,8 @@ public class ConvertUtils {
     public static void updateByDealNotice(SymbolInfo info, DealNotice dealNotice) {
         info.setUpdatedBy(dealNotice.getClass().getSimpleName());
         info.setUpdatedAt(new Date());
-        info.setPtTradingVolume(
-                (info.getPtTradingVolume() == null ? 0L : info.getPtTradingVolume()) + dealNotice.getMatchVolume());
-        info.setPtTradingValue(
-                (info.getPtTradingValue() == null ? 0L : info.getPtTradingValue()) + dealNotice.getMatchValue());
+        info.setPtTradingVolume((info.getPtTradingVolume() == null ? 0L : info.getPtTradingVolume()) + dealNotice.getMatchVolume());
+        info.setPtTradingValue((info.getPtTradingValue() == null ? 0L : info.getPtTradingValue()) + dealNotice.getMatchValue());
     }
 
     public static void updateBySymbolInfoUpdate(SymbolInfo info, SymbolInfoUpdate symbolInfoUpdate) {
@@ -335,10 +302,10 @@ public class ConvertUtils {
         if (symbolInfoUpdate.getRate() != null) {
             info.setRate(symbolInfoUpdate.getRate());
         }
-        if (symbolInfoUpdate.getTradingVolume() != null && symbolInfoUpdate.getTradingVolume() > 0) {
+        if (symbolInfoUpdate.getTradingVolume() != null) {
             info.setTradingVolume(symbolInfoUpdate.getTradingVolume());
         }
-        if (symbolInfoUpdate.getTradingValue() != null && symbolInfoUpdate.getTradingValue() > 0) {
+        if (symbolInfoUpdate.getTradingValue() != null) {
             info.setTradingValue(symbolInfoUpdate.getTradingValue());
         }
         if (StringUtils.isNotBlank(symbolInfoUpdate.getRefCode())) {
@@ -426,6 +393,7 @@ public class ConvertUtils {
             }
         }
 
+
         // STOCK + FUTURES
         if (SymbolTypeEnum.STOCK.equals(symbolInfoUpdate.getType())
                 || SymbolTypeEnum.FUTURES.equals(symbolInfoUpdate.getType())) {
@@ -436,10 +404,10 @@ public class ConvertUtils {
             if (symbolInfoUpdate.getParValue() != null) {
                 info.setParValue(symbolInfoUpdate.getParValue());
             }
-            if (symbolInfoUpdate.getForeignerBuyVolume() != null && symbolInfoUpdate.getForeignerBuyVolume() > 0) {
+            if (symbolInfoUpdate.getForeignerBuyVolume() != null) {
                 info.setForeignerBuyVolume(symbolInfoUpdate.getForeignerBuyVolume());
             }
-            if (symbolInfoUpdate.getForeignerSellVolume() != null && symbolInfoUpdate.getForeignerSellVolume() > 0) {
+            if (symbolInfoUpdate.getForeignerSellVolume() != null) {
                 info.setForeignerSellVolume(symbolInfoUpdate.getForeignerSellVolume());
             }
             if (symbolInfoUpdate.getForeignerBuyValue() != null) {
@@ -471,6 +439,7 @@ public class ConvertUtils {
                 info.setTotalOfferCount(symbolInfoUpdate.getTotalOfferCount());
             }
         }
+
 
         // CW
         if (SymbolTypeEnum.CW.equals(symbolInfoUpdate.getType())) {
@@ -521,6 +490,7 @@ public class ConvertUtils {
                 }
             }
         }
+
 
         // FUTURES/CW
         if (SymbolTypeEnum.FUTURES.equals(symbolInfoUpdate.getType())
@@ -623,6 +593,7 @@ public class ConvertUtils {
             }
         }
 
+
         // INDEX
         if (SymbolTypeEnum.INDEX.equals(symbolInfoUpdate.getType())) {
             if (symbolInfoUpdate.getUpCount() != null) {
@@ -689,8 +660,7 @@ public class ConvertUtils {
         symbolQuoteMinute.setPeriodTradingVolume(symbolQuote.getMatchingVolume());
         symbolQuoteMinute.setDate(symbolQuote.getDate());
         symbolQuoteMinute.setMilliseconds(symbolQuote.getMilliseconds());
-        symbolQuoteMinute.setId(symbolQuote.getCode() + "_"
-                + DefaultUtils.DATE_FORMAT().format(symbolQuoteMinute.getDate()) + hourMinute);
+        symbolQuoteMinute.setId(symbolQuote.getCode() + "_" + DefaultUtils.DATE_FORMAT().format(symbolQuoteMinute.getDate()) + hourMinute);
     }
 
     public static void updateByQuote(SymbolQuoteMinute minute, SymbolQuote symbolQuote) {
@@ -721,13 +691,14 @@ public class ConvertUtils {
         daily.setUpdatedAt(new Date());
     }
 
+
     public static void updateByExtraQuote(SymbolDaily daily, SymbolInfo extraQuote) {
         // extra 1: HOSE_LE
         if (extraQuote.getTradingVolume() != null && extraQuote.getTradingVolume() > 0
                 && extraQuote.getTradingVolume() >= daily.getTradingVolume()) {
             daily.setTradingVolume(extraQuote.getTradingVolume());
             if (extraQuote.getTradingValue() != null) {
-                daily.setTradingValue(extraQuote.getTradingValue());
+                daily.setTradingVolume(extraQuote.getTradingValue().longValue());
             }
             if (extraQuote.getHigh() != null) {
                 daily.setHigh(extraQuote.getHigh());
@@ -777,4 +748,13 @@ public class ConvertUtils {
     private static <T> T nonNull(T v1, T v2, BiFunction<T, T, T> selector) {
         return v1 != null ? (v2 != null ? selector.apply(v1, v2) : v1) : v2;
     }
+
+    private static boolean isTrue(Boolean v) {
+        return v != null && v;
+    }
+
+    private static <T> T nonNull(T v1, T v2, BiFunction<T, T, T> selector, Function<T, Boolean> checkFunction) {
+        return isTrue(checkFunction.apply(v1)) ? (isTrue(checkFunction.apply(v2)) ? selector.apply(v1, v2) : v1) : v2;
+    }
+
 }
