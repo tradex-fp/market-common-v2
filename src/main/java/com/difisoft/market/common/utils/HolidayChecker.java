@@ -54,8 +54,7 @@ public class HolidayChecker extends TimerTask {
         return now.getDayOfWeek() == DayOfWeek.SATURDAY || now.getDayOfWeek() == DayOfWeek.SUNDAY;
     }
 
-    public boolean isHoliday(LocalDate date) {
-        ZonedDateTime now = date.atStartOfDay(ZoneId.systemDefault());
+    public boolean isHoliday(ZonedDateTime now) {
         for (HolidayItem item : this.holidays) {
             if ((now.isAfter(item.startTime) || now.isEqual(item.startTime)) && (now.isBefore(item.endTime) || now.isEqual(item.endTime))) {
                 return true;

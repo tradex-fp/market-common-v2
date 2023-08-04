@@ -1,13 +1,9 @@
 package com.difisoft.market.common.utils;
 
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.DayOfWeek;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-
-import static com.difisoft.market.common.utils.DateTimeUtil.isSATURDAY;
-import static com.difisoft.market.common.utils.DateTimeUtil.isSUNDAY;
-
 
 public class TradingDate {
 
@@ -23,232 +19,188 @@ public class TradingDate {
         }
     }
 
-    public static LocalDate adjustHolidayDown(LocalDate date) {
-        create();
-        while (holidayService.isHoliday(date)) {
-            date = date.minusDays(1);
-            if (isSATURDAY(date)) {
-                date = date.minusDays(1); // FRIDAY
-            } else if (isSUNDAY(date)) {
-                date = date.minusDays(2); // FRIDAY
+    public static boolean isSATURDAY(final ZonedDateTime zdt) {
+        DayOfWeek day = zdt.getDayOfWeek();
+        return day == DayOfWeek.SATURDAY;
+    }
+
+    public static boolean isSUNDAY(final ZonedDateTime zdt) {
+        DayOfWeek day = zdt.getDayOfWeek();
+        return day == DayOfWeek.SUNDAY;
+    }
+
+    public static ZonedDateTime adjustHolidayDown(ZonedDateTime dateTime) {
+        ZonedDateTime adjustedDateTime = dateTime;
+        while (holidayService.isHoliday(adjustedDateTime)) {
+            adjustedDateTime = adjustedDateTime.minusDays(1);
+            if (isSATURDAY(adjustedDateTime)) {
+                adjustedDateTime = adjustedDateTime.minusDays(1);
+            } else if (isSUNDAY(adjustedDateTime)) {
+                adjustedDateTime = adjustedDateTime.minusDays(2);
             }
         }
-        return date;
+        return adjustedDateTime;
     }
 
-    public static LocalDateTime adjustHolidayDown(LocalDateTime dateTime) {
-        LocalDate date = LocalDate.from(dateTime);
-        while (holidayService.isHoliday(date)) {
-            dateTime = dateTime.minusDays(1);
-            date = date.minusDays(1);
-            if (isSATURDAY(date)) {
-                dateTime = dateTime.minusDays(1);
-                date = date.minusDays(1);
-            } else if (isSUNDAY(date)) {
-                dateTime = dateTime.minusDays(2);
-                date = date.minusDays(2);
+    public static ZonedDateTime adjustHolidayTo(ZonedDateTime dateTime) {
+        ZonedDateTime adjustedDateTime = dateTime;
+        while (holidayService.isHoliday(adjustedDateTime)) {
+            adjustedDateTime = adjustedDateTime.plusDays(1);
+            if (isSATURDAY(adjustedDateTime)) {
+                adjustedDateTime = adjustedDateTime.plusDays(2);
+            } else if (isSUNDAY(adjustedDateTime)) {
+                adjustedDateTime = adjustedDateTime.plusDays(1);
             }
         }
-        return dateTime;
+        return adjustedDateTime;
     }
 
-    public static LocalDate adjustHolidayTo(LocalDate date) {
+    public static ZonedDateTime adjustHolidayToIntervel(ZonedDateTime dateTime, int day) {
+        ZonedDateTime adjustedDateTime = dateTime;
         create();
-        while (holidayService.isHoliday(date)) {
-            date = date.plusDays(1);
-            if (isSATURDAY(date)) {
-                date = date.plusDays(2); // MONDAY
-            } else if (isSUNDAY(date)) {
-                date = date.plusDays(1); // MONDAY
+        while (day > 0) {
+            adjustedDateTime = adjustedDateTime.plusDays(1);
+            if (!isSATURDAY(adjustedDateTime) && !isSUNDAY(adjustedDateTime) && !holidayService.isHoliday(adjustedDateTime)) {
+                day--;
             }
         }
-        return date;
+        return adjustedDateTime;
     }
-    public static LocalDate ajustHolidayToIntervel(LocalDate date,int day) {
+
+
+    public static ZonedDateTime adjustHolidayDownIntervel(ZonedDateTime dateTime, int day) {
+        ZonedDateTime adjustedDateTime = dateTime;
         create();
-        while (day >0){
-            date = date.plusDays(1);
-            if(!isSATURDAY(date) && !isSUNDAY(date) && !holidayService.isHoliday(date)){
-                day = day -1;
+        while (day > 0) {
+            adjustedDateTime = adjustedDateTime.minusDays(1);
+            if (!isSATURDAY(adjustedDateTime) && !isSUNDAY(adjustedDateTime) && !holidayService.isHoliday(adjustedDateTime)) {
+                day--;
             }
         }
-        return date;
+        return adjustedDateTime;
     }
 
-
-    public static LocalDate adjustHolidayDownIntervel(LocalDate date,int day) {
+    public static ZonedDateTime adjustDown(ZonedDateTime dateTime) {
+        ZonedDateTime adjustedDateTime = dateTime;
         create();
-        while (day >0){
-            date = date.minusDays(1);
-            if(!isSATURDAY(date) && !isSUNDAY(date) && !holidayService.isHoliday(date)){
-                day = day -1;
-            }
+        adjustedDateTime = adjustHolidayDown(adjustedDateTime);
+        if (isSATURDAY(adjustedDateTime)) {
+            adjustedDateTime = adjustedDateTime.minusDays(1);
+        } else if (isSUNDAY(adjustedDateTime)) {
+            adjustedDateTime = adjustedDateTime.minusDays(2);
         }
-        return date;
+        adjustedDateTime = adjustHolidayDown(adjustedDateTime);
+
+        return adjustedDateTime;
     }
 
-
-    public static LocalDate adjustDown(LocalDate date) {
+    public static ZonedDateTime adjustTo(ZonedDateTime dateTime) {
+        ZonedDateTime adjustedDateTime = dateTime;
         create();
-        date = adjustHolidayDown(date);
-        if (isSATURDAY(date)) {
-            date = date.minusDays(1); // FRIDAY
-        } else if (isSUNDAY(date)) {
-            date = date.minusDays(2); // FRIDAY
+        adjustedDateTime = adjustHolidayTo(adjustedDateTime);
+        if (isSATURDAY(adjustedDateTime)) {
+            adjustedDateTime = adjustedDateTime.plusDays(2); // MONDAY
+        } else if (isSUNDAY(adjustedDateTime)) {
+            adjustedDateTime = adjustedDateTime.plusDays(1); // MONDAY
         }
-        date = adjustHolidayDown(date);
+        adjustedDateTime = adjustHolidayTo(adjustedDateTime);
 
-        return date;
+        return adjustedDateTime;
     }
 
-    public static LocalDateTime adjustDown(LocalDateTime date) {
-        create();
-        date = adjustHolidayDown(date);
-        if (isSATURDAY(LocalDate.from(date))) {
-            date = date.minusDays(1); // FRIDAY
-        } else if (isSUNDAY(LocalDate.from(date))) {
-            date = date.minusDays(2); // FRIDAY
-        }
-        date = adjustHolidayDown(date);
-
-        return date;
+    public static ZonedDateTime minusOne(ZonedDateTime dateTime) {
+        ZonedDateTime tradingDateTime = adjustDown(dateTime.minusDays(1));
+        return tradingDateTime;
     }
 
-    public static LocalDate adjustTo(LocalDate date) {
-        create();
-        date = adjustHolidayTo(date);
-        if (isSATURDAY(date)) {
-            date = date.plusDays(2); // MONDAY
-        } else if (isSUNDAY(date)) {
-            date = date.plusDays(1); // MONDAY
-        }
-        date = adjustHolidayTo(date);
-
-        return date;
+    public static ZonedDateTime minusTwo(ZonedDateTime dateTime) {
+        ZonedDateTime tradingDateTime = minusOne(dateTime);
+        return minusOne(tradingDateTime);
     }
 
-    /**
-     *
-     * @param date is a working date
-     * @return
-     */
-    public  static LocalDate minusOne(LocalDate date) {
-        LocalDate tradingDate = adjustDown(date.minusDays(1));
-        return tradingDate;
-    }
-
-    /**
-     *
-     * @param date is a working date
-     * @return
-     */
-    public  static LocalDate minusTwo(LocalDate date) {
-        LocalDate tradingDate = minusOne(date);
-        return minusOne(tradingDate);
-    }
-
-    /**
-     *
-     * @param date is a working date
-     * @return
-     */
-    public static LocalDate minusDays(LocalDate date, long daysToSubtract) {
-        LocalDate tradingDate = date;
+    public static ZonedDateTime minusDays(ZonedDateTime dateTime, long daysToSubtract) {
+        ZonedDateTime tradingDateTime = dateTime;
         for (int i = 0; i < daysToSubtract; i++) {
-            tradingDate = minusOne(tradingDate);
+            tradingDateTime = minusOne(tradingDateTime);
         }
-        return tradingDate;
+        return tradingDateTime;
     }
 
-    /**
-     *
-     * @param date is a working date
-     * @return
-     */
-    public  static LocalDate plusOne(LocalDate date) {
-        LocalDate tradingDate = adjustTo(date.plusDays(1));
-        return tradingDate;
+    public static ZonedDateTime plusOne(ZonedDateTime dateTime) {
+        ZonedDateTime tradingDateTime = adjustTo(dateTime.plusDays(1));
+        return tradingDateTime;
     }
 
-    /**
-     *
-     * @param date is a working date
-     * @return
-     */
-    public  static LocalDate plusTwo(LocalDate date) {
-        LocalDate tradingDate = plusOne(date);
-        return plusOne(tradingDate);
+    public static ZonedDateTime plusTwo(ZonedDateTime dateTime) {
+        ZonedDateTime tradingDateTime = plusOne(dateTime);
+        return plusOne(tradingDateTime);
     }
 
-    /**
-     *
-     * @param date is a working date
-     * @return
-     */
-    public static LocalDate plusDays(LocalDate date, long daysToAdd) {
-        LocalDate tradingDate = date;
+    public static ZonedDateTime plusDays(ZonedDateTime dateTime, long daysToAdd) {
+        ZonedDateTime tradingDateTime = dateTime;
         for (int i = 0; i < daysToAdd; i++) {
-            tradingDate = plusOne(tradingDate);
+            tradingDateTime = plusOne(tradingDateTime);
         }
-        return tradingDate;
+        return tradingDateTime;
     }
 
-    public static LocalDate now() {
-        return adjustDown(LocalDate.now());
+
+    public static ZonedDateTime now() {
+        return adjustDown(ZonedDateTime.now());
     }
 
-    public static LocalDate parse(String input, String format) {
-        LocalDate date =  LocalDate.parse(input, DateTimeFormatter.ofPattern(format));
-        return adjustDown(date);
+    public static ZonedDateTime parse(String input, String format) {
+        ZonedDateTime dateTime = ZonedDateTime.parse(input, DateTimeFormatter.ofPattern(format));
+        return adjustDown(dateTime);
     }
 
-    public  static LocalDate minusOne() {
-        LocalDate tradingDate = TradingDate.now();
-        return TradingDate.minusDays(tradingDate, 1);
+    public static ZonedDateTime minusOne() {
+        ZonedDateTime tradingDateTime = now();
+        return TradingDate.minusDays(tradingDateTime, 1);
     }
 
-    public  static LocalDate minusOneWeek() {
-        LocalDate tradingDate = TradingDate.now();
-        return TradingDate.minusWeeks(tradingDate, 1);
+    public static ZonedDateTime minusOneWeek() {
+        ZonedDateTime tradingDateTime = now();
+        return TradingDate.minusWeeks(tradingDateTime, 1);
     }
 
-    public static LocalDate minusWeeks(LocalDate date, long weeksToSubtract) {
-        LocalDate _date = adjustDown(date);
-        return adjustDown(_date.minusWeeks(weeksToSubtract));
+    public static ZonedDateTime minusWeeks(ZonedDateTime dateTime, long weeksToSubtract) {
+        ZonedDateTime _dateTime = adjustDown(dateTime);
+        return adjustDown(_dateTime.minusWeeks(weeksToSubtract));
     }
 
-    public  static LocalDate minusOneMonth() {
-        LocalDate tradingDate = TradingDate.now();
-        return TradingDate.minusMonths(tradingDate, 1);
+    public static ZonedDateTime minusOneMonth() {
+        ZonedDateTime tradingDateTime = now();
+        return TradingDate.minusMonths(tradingDateTime, 1);
     }
 
-    public static LocalDate minusMonths(LocalDate date, long monthsToSubtract) {
-        LocalDate _date = adjustDown(date);
-        return adjustDown(_date.minusMonths(monthsToSubtract));
+    public static ZonedDateTime minusMonths(ZonedDateTime dateTime, long monthsToSubtract) {
+        ZonedDateTime _dateTime = adjustDown(dateTime);
+        return adjustDown(_dateTime.minusMonths(monthsToSubtract));
     }
 
-    public  static LocalDate minusOneYear() {
-        LocalDate tradingDate = TradingDate.now();
-        return TradingDate.minusYears(tradingDate, 1);
+    public static ZonedDateTime minusOneYear() {
+        ZonedDateTime tradingDateTime = now();
+        return TradingDate.minusYears(tradingDateTime, 1);
     }
 
-    public static LocalDate minusYears(LocalDate date, long yearsToSubtract) {
-        LocalDate _date = adjustDown(date);
-        return adjustDown(_date.minusYears(yearsToSubtract));
+    public static ZonedDateTime minusYears(ZonedDateTime dateTime, long yearsToSubtract) {
+        ZonedDateTime _dateTime = adjustDown(dateTime);
+        return adjustDown(_dateTime.minusYears(yearsToSubtract));
     }
 
-    public static Long between(LocalDate from, LocalDate to) {
-        LocalDate holdingDays = from;
+    public static Long between(ZonedDateTime from, ZonedDateTime to) {
+        ZonedDateTime holdingDays = from;
         Long count = 0L;
-        while(!holdingDays.isAfter(to)) {
+        while (!holdingDays.isAfter(to)) {
             holdingDays = plusOne(holdingDays);
             count++;
         }
         return count;
     }
 
-    public static boolean isHoliday(LocalDate date) {
+    public static boolean isHoliday(ZonedDateTime dateTime) {
         create();
-        return holidayService.isHoliday(date);
+        return holidayService.isHoliday(dateTime);
     }
 }
