@@ -10,7 +10,7 @@ public class TradingDate {
     private static HolidayChecker holidayService;
 
     private TradingDate() {
-        holidayService = ApplicationContextProvider.getBean(HolidayChecker.class);
+        holidayService.start(); // Start the holiday checker
     }
 
     private static void create() {
