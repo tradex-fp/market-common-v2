@@ -13,10 +13,7 @@ import java.io.File;
 import java.io.IOException;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Timer;
-import java.util.TimerTask;
+import java.util.*;
 
 @Slf4j
 public class HolidayChecker extends TimerTask {
@@ -49,6 +46,15 @@ public class HolidayChecker extends TimerTask {
 
     public boolean isHoliday() {
         ZonedDateTime now = ZonedDateTime.now();
+        for (HolidayItem item : this.holidays) {
+            if ((now.isAfter(item.startTime) || now.isEqual(item.startTime)) && (now.isBefore(item.endTime) || now.isEqual(item.endTime))) {
+                return true;
+            }
+        }
+        return now.getDayOfWeek() == DayOfWeek.SATURDAY || now.getDayOfWeek() == DayOfWeek.SUNDAY;
+    }
+
+    public boolean isHoliday(ZonedDateTime now) {
         for (HolidayItem item : this.holidays) {
             if ((now.isAfter(item.startTime) || now.isEqual(item.startTime)) && (now.isBefore(item.endTime) || now.isEqual(item.endTime))) {
                 return true;
