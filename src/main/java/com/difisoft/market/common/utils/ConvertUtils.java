@@ -113,7 +113,6 @@ public class ConvertUtils {
         info.setUpdatedAt(new Date());
         info.setSequence(symbolQuote.getSequence());
         info.setTime(symbolQuote.getTime());
-
         // stock + cw
         if (info.getType().equals(SymbolTypeEnum.STOCK) ||
                 info.getType().equals(SymbolTypeEnum.CW)) {
