@@ -58,15 +58,14 @@ public class ConvertUtils {
         info.setUpdatedBy(bidOffer.getClass().getSimpleName());
         info.setBidAskSequence(info.getBidAskSequence() == null ? 1 : (info.getBidAskSequence() + 1));
         info.setUpdatedAt(new Date());
-
         info.setExpectedPrice(bidOffer.getExpectedPrice());
         info.setExpectedChange(bidOffer.getExpectedChange());
         info.setExpectedRate(bidOffer.getExpectedRate());
         info.setExpectedVolume(bidOffer.getExpectedVolume());
         info.setTime(bidOffer.getTime());
+        info.setBidofferTime(bidOffer.getTime());
         info.setSessions(bidOffer.getSession());
         info.setBidOfferList(bidOffer.getBidOfferList());
-
         info.setTotalOfferVolume(bidOffer.getTotalOfferVolume());
         info.setTotalBidVolume(bidOffer.getTotalBidVolume());
         info.setBidPrice(bidOffer.getBidPrice());
