@@ -46,12 +46,13 @@ public class ConvertUtils {
                 fDaily.setForeignerCurrentRoom(extraQuote.getForeignerCurrentRoom());
             }
         }
-    }
+    }   
 
     public static void updateByBidOfferOddLot(SymbolInfo info, BidOfferOddLot bidOffer) {
         info.setUpdatedBy(bidOffer.getClass().getSimpleName());
         info.setUpdatedAt(new Date());
         info.setOddlotBidOfferList(bidOffer.getBidOfferList());
+        info.setBidofferTime(bidOffer.getTime());
     }
 
     public static void updateByBidOffer(SymbolInfo info, BidOffer bidOffer) {
