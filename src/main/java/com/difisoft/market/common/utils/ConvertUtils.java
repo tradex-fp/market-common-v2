@@ -128,11 +128,21 @@ public class ConvertUtils {
             info.setTotalOfferCount(symbolQuote.getTotalOfferCount());
         }
         if (info.getType().equals(SymbolTypeEnum.INDEX)) {
-            info.setUpCount(symbolQuote.getUpCount());
-            info.setDownCount(symbolQuote.getDownCount());
-            info.setFloorCount(symbolQuote.getFloorCount());
-            info.setCeilingCount(symbolQuote.getCeilingCount());
-            info.setUnchangedCount(symbolQuote.getUnchangedCount());
+            if(symbolQuote.getUpCount() != null && symbolQuote.getUpCount() > 0) {
+                info.setUpCount(symbolQuote.getUpCount());
+            }
+            if(symbolQuote.getDownCount() != null && symbolQuote.getDownCount() > 0) {
+                info.setDownCount(symbolQuote.getDownCount());
+            }
+            if(symbolQuote.getUnchangedCount() != null && symbolQuote.getUnchangedCount() > 0) {
+                info.setUnchangedCount(symbolQuote.getUnchangedCount());
+            }
+            if(symbolQuote.getCeilingCount() != null && symbolQuote.getCeilingCount() > 0) {
+                info.setCeilingCount(symbolQuote.getCeilingCount());
+            }
+            if(symbolQuote.getFloorCount() != null && symbolQuote.getFloorCount() > 0) {
+                info.setFloorCount(symbolQuote.getFloorCount());
+            }
         }
         if (info.getType().equals(SymbolTypeEnum.FUTURES)) {
             if (symbolQuote.getBasis() > 0) {
