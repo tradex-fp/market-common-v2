@@ -718,9 +718,11 @@ public class ConvertUtils {
                 daily.setLow(extraQuote.getLow());
             }
         }
+        //String
         if (extraQuote.getINAV() != null) {
             daily.setINAV(extraQuote.getINAV());
         }
+        //String
         if (extraQuote.getIIndexValue() != null) {
             daily.setIIndexValue(extraQuote.getIIndexValue());
         }
