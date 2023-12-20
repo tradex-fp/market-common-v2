@@ -3,6 +3,7 @@ package com.difisoft.market.common.constants;
 public interface RedisConstant {
     Integer DEFAULT_HIGHLIGHT_NUMBER = 1000;
     String REDIS_KEY_SYMBOL_INFO = "realtime_mapSymbolInfo";
+    String REDIS_KEY_SYMBOL_INFO_ODD_LOT = "realtime_mapSymbolInfoOddLot";
     String REDIS_KEY_SYMBOL_CURRENT_MINUTE = "realtime_currentQuoteMinute";
     String REDIS_KEY_SYMBOL_DAILY = "realtime_mapSymbolDaily";
     String REDIS_KEY_FOREIGNER_DAILY = "realtime_mapForeignerDaily";
