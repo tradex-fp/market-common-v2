@@ -110,6 +110,10 @@ public class MarketRedisDao {
         this.redisDao.saveToMap(RedisConstant.REDIS_KEY_SYMBOL_STATISTIC, symbolStatistic.getCode(), symbolStatistic);
     }
 
+    public void setSymbolInfoOddLot(SymbolInfo symbolInfo) {
+        this.redisDao.saveToMap(RedisConstant.REDIS_KEY_SYMBOL_INFO_ODD_LOT, symbolInfo.getCode(), symbolInfo);
+    }
+
     public void setSymbolDaily(SymbolDaily symbolDaily) {
         this.redisDao.saveToMap(RedisConstant.REDIS_KEY_SYMBOL_DAILY, symbolDaily.getCode(), symbolDaily);
     }
