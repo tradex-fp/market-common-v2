@@ -21,8 +21,16 @@ public class MarketRedisDao {
         return this.redisDao.hGetAll(RedisConstant.REDIS_KEY_SYMBOL_INFO, SymbolInfo.class);
     }
 
+    public List<SymbolInfo> getAllSymbolInfoOddLot() {
+        return this.redisDao.hGetAll(RedisConstant.REDIS_KEY_SYMBOL_INFO_ODD_LOT, SymbolInfo.class);
+    }
+
     public SymbolInfo getSymbolInfo(String code) {
         return this.redisDao.hGet(RedisConstant.REDIS_KEY_SYMBOL_INFO, code, SymbolInfo.class);
+    }
+
+    public SymbolInfo getSymbolInfoOddLot(String code) {
+        return this.redisDao.hGet(RedisConstant.REDIS_KEY_SYMBOL_INFO_ODD_LOT, code, SymbolInfo.class);
     }
 
     public List<SymbolStatistic> getAllSymbolStatistic() {
@@ -123,7 +131,8 @@ public class MarketRedisDao {
     }
 
     public void addSymbolQuoteMinute(SymbolQuoteMinute symbolQuoteMinute) {
-        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_MINUTE + "_" + symbolQuoteMinute.getCode(), symbolQuoteMinute);
+        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_MINUTE + "_" + symbolQuoteMinute.getCode(),
+                symbolQuoteMinute);
     }
 
     public void addSymbolQuote(SymbolQuote symbolQuote) {
@@ -131,7 +140,8 @@ public class MarketRedisDao {
     }
 
     public void addSymbolQuoteWrongOrder(SymbolQuote symbolQuote) {
-        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_WRONG_ORDER + "_" + symbolQuote.getCode(), symbolQuote);
+        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_WRONG_ORDER + "_" + symbolQuote.getCode(),
+                symbolQuote);
     }
 
     public void setCurrentQuoteMinute(SymbolQuoteMinute quoteMinute) throws JsonProcessingException {
@@ -162,6 +172,10 @@ public class MarketRedisDao {
         this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_INFO);
     }
 
+    public void clearSymbolInfoOddLot() {
+        this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_INFO_ODD_LOT);
+    }
+
     public void clearSymbolDaily() {
         this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_DAILY);
     }
@@ -190,11 +204,11 @@ public class MarketRedisDao {
         this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_BID_OFFER + "_" + symbol);
     }
 
-    public void clearMarketStatistic(){
+    public void clearMarketStatistic() {
         this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_STATISTIC);
     }
 
-    public void clearThemeStatistic(){
+    public void clearThemeStatistic() {
         this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_THEME_STATISTIC);
     }
 }
