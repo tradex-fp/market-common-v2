@@ -21,16 +21,16 @@ public class MarketRedisDao {
         return this.redisDao.hGetAll(RedisConstant.REDIS_KEY_SYMBOL_INFO, SymbolInfo.class);
     }
 
-    public List<SymbolInfo> getAllSymbolInfoOddLot() {
-        return this.redisDao.hGetAll(RedisConstant.REDIS_KEY_SYMBOL_INFO_ODD_LOT, SymbolInfo.class);
+    public List<SymbolInfoOddLot> getAllSymbolInfoOddLot() {
+        return this.redisDao.hGetAll(RedisConstant.REDIS_KEY_SYMBOL_INFO_ODD_LOT, SymbolInfoOddLot.class);
     }
 
     public SymbolInfo getSymbolInfo(String code) {
         return this.redisDao.hGet(RedisConstant.REDIS_KEY_SYMBOL_INFO, code, SymbolInfo.class);
     }
 
-    public SymbolInfo getSymbolInfoOddLot(String code) {
-        return this.redisDao.hGet(RedisConstant.REDIS_KEY_SYMBOL_INFO_ODD_LOT, code, SymbolInfo.class);
+    public SymbolInfoOddLot getSymbolInfoOddLot(String code) {
+        return this.redisDao.hGet(RedisConstant.REDIS_KEY_SYMBOL_INFO_ODD_LOT, code, SymbolInfoOddLot.class);
     }
 
     public List<SymbolStatistic> getAllSymbolStatistic() {
@@ -118,7 +118,7 @@ public class MarketRedisDao {
         this.redisDao.saveToMap(RedisConstant.REDIS_KEY_SYMBOL_STATISTIC, symbolStatistic.getCode(), symbolStatistic);
     }
 
-    public void setSymbolInfoOddLot(SymbolInfo symbolInfo) {
+    public void setSymbolInfoOddLot(SymbolInfoOddLot symbolInfo) {
         this.redisDao.saveToMap(RedisConstant.REDIS_KEY_SYMBOL_INFO_ODD_LOT, symbolInfo.getCode(), symbolInfo);
     }
 
