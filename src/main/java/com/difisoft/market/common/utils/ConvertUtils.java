@@ -52,7 +52,7 @@ public class ConvertUtils {
         info.setUpdatedBy(bidOffer.getClass().getSimpleName());
         info.setUpdatedAt(new Date());
         info.setOddlotBidOfferList(bidOffer.getBidOfferList());
-        info.setBidofferTime(bidOffer.getTime());
+        info.setOddlotBidofferTime(bidOffer.getTime());
     }
 
     public static void updateByBidOffer(SymbolInfo info, BidOffer bidOffer) {
