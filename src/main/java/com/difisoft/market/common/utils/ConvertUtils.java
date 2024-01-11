@@ -769,5 +769,4 @@ public class ConvertUtils {
     private static <T> T nonNull(T v1, T v2, BiFunction<T, T, T> selector, Function<T, Boolean> checkFunction) {
         return isTrue(checkFunction.apply(v1)) ? (isTrue(checkFunction.apply(v2)) ? selector.apply(v1, v2) : v1) : v2;
     }
-
 }
