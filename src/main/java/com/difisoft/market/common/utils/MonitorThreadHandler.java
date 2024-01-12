@@ -7,13 +7,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 @Slf4j
 public abstract class MonitorThreadHandler<T, H extends ThreadHandler<T>> extends MonitorService<T> {
-    private final ConcurrentHashMap<String, H> threadHandlerMap = new ConcurrentHashMap<>();
-    private final AtomicInteger threadIndex = new AtomicInteger(0);
-    private final List<H> threads = new ArrayList<>();
+    protected final ConcurrentHashMap<String, H> threadHandlerMap = new ConcurrentHashMap<>();
+    protected final AtomicInteger threadIndex = new AtomicInteger(0);
+    protected final List<H> threads = new ArrayList<>();
 
     public MonitorThreadHandler(ObjectMapper objectMapper, Function<T, String> getCode, String monitorDataFile) {
         super(objectMapper, getCode, monitorDataFile);
@@ -51,5 +52,22 @@ public abstract class MonitorThreadHandler<T, H extends ThreadHandler<T>> extend
         } catch (Exception e) {
             log.error("fail to add item to queue {}", item, e);
         }
+    }
+
+    public void pauseAll(Consumer<MonitorThreadHandler<T, H>> finishCallback) {
+        AtomicInteger totalFinished = new AtomicInteger(0);
+        int totalWait = this.threads.size();
+        final MonitorThreadHandler<T, H> self = this;
+        this.threads.forEach(it -> {
+            it.pause(th -> {
+                if (totalFinished.incrementAndGet() == totalWait) {
+                    finishCallback.accept(self);
+                }
+            });
+        });
+    }
+
+    public void resumeAll() {
+        this.threads.forEach(ThreadHandler::resume);
     }
 }

@@ -1,7 +1,9 @@
 package com.difisoft.market.common.utils;
 
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.function.Consumer;
 
@@ -10,8 +12,12 @@ public class ThreadHandler<T> implements Runnable {
 
     private final int index;
     private final String name;
-    private final LinkedBlockingQueue<T> queue;
+    private final LinkedBlockingQueue<T> blockingQueue;
+    private final ConcurrentLinkedQueue<T> concurrentQueue;
     private final Consumer<T> handler;
+    private volatile boolean pause = false;
+    private final Object pauseLock = new Object();
+    private Consumer<ThreadHandler<T>> pauseCallback;
 
     public ThreadHandler(
             int index,
@@ -21,8 +27,30 @@ public class ThreadHandler<T> implements Runnable {
     ) {
         this.index = index;
         this.name = name;
-        this.queue = queue;
+        this.blockingQueue = queue;
+        this.concurrentQueue = null;
         this.handler = handler;
+    }
+
+    public ThreadHandler(
+            int index,
+            String name,
+            ConcurrentLinkedQueue<T> queue,
+            Consumer<T> handler
+    ) {
+        this.index = index;
+        this.name = name;
+        this.concurrentQueue = queue;
+        blockingQueue = null;
+        this.handler = handler;
+    }
+
+    public T take() throws InterruptedException {
+        if (blockingQueue != null) {
+            return blockingQueue.take();
+        } else {
+            return this.concurrentQueue.poll();
+        }
     }
 
     @Override
@@ -31,9 +59,17 @@ public class ThreadHandler<T> implements Runnable {
         log.info("start a thread handler {}", Thread.currentThread().getName());
         int continueExceptionOnTaking = 0;
         while (true) {
+            if (pause) {
+                this.pauseCallback.accept(this);
+                try {
+                    pauseLock.wait();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
             T packet;
             try {
-                packet = queue.take();
+                packet = this.take();
             } catch (InterruptedException ie) {
                 log.error("got interrupted exception");
                 throw new RuntimeException(ie);
@@ -58,7 +94,23 @@ public class ThreadHandler<T> implements Runnable {
         }
     }
 
-    public void add(T message) {
-        this.queue.offer(message);
+    public void add(@NonNull T message) {
+        if (this.blockingQueue != null) {
+            this.blockingQueue.offer(message);
+        } else {
+            this.concurrentQueue.offer(message);
+        }
+    }
+
+
+    public void pause(Consumer<ThreadHandler<T>> pauseCallback) {
+        this.pauseCallback = pauseCallback;
+        this.pause = true;
+    }
+
+    public void resume() {
+        this.pauseCallback = null;
+        this.pause = false;
+        this.pauseLock.notify();
     }
 }

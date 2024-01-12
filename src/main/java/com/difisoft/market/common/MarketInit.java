@@ -17,6 +17,7 @@ import com.difisoft.market.model.v2.db.IndexStockList;
 import com.difisoft.market.model.v2.db.SymbolDaily;
 import com.difisoft.market.model.v2.db.SymbolInfo;
 import com.difisoft.market.model.v2.db.SymbolInfoRoller;
+import com.difisoft.market.model.v2.realtime.SymbolInfoUpdate;
 import com.difisoft.redis.RedisDao;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -29,6 +30,7 @@ import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -64,6 +66,22 @@ public class MarketInit {
         this.fileService = fileService;
         this.symbolDailyRepository = symbolDailyRepository;
         this.symbolInfoRollerRepository = symbolInfoRollerRepository;
+    }
+
+    public void sendSymbolInfoUpdate(String groupId, String topic, Collection<SymbolInfo> symbolInfoList, Consumer<SymbolInfoUpdate.CommandGroup> settingClean) {
+        int groupIndex = 0;
+        for (SymbolInfo symbol : symbolInfoList) {
+            SymbolInfoUpdate symbolInfoUpdate = new SymbolInfoUpdate(symbol);
+            SymbolInfoUpdate.CommandGroup command = new SymbolInfoUpdate.CommandGroup();
+            command.setGroupId(groupId);
+            command.setIndexInGroup(groupIndex);
+            if (groupIndex == 0) {
+                command.setTotalSymbols(symbolInfoList.size());
+                settingClean.accept(command);
+            }
+            kafkaSender.send(topic, "Update", symbolInfoUpdate);
+            groupIndex++;
+        }
     }
 
     public void init(Collection<SymbolInfo> symbolInfoList) {
@@ -185,7 +203,7 @@ public class MarketInit {
                         res.setCe(symbolInfo.getCeilingPrice());
                         res.setFl(symbolInfo.getFloorPrice());
                         if (symbolInfo.getType() == SymbolTypeEnum.STOCK) {
-                            if (!StringUtils.isEmpty(symbolInfo.getSecuritiesType())) {
+                            if (!StringUtils.hasLength(symbolInfo.getSecuritiesType())) {
                                 res.setT(symbolInfo.getSecuritiesType());
                             }
                         }

@@ -495,24 +495,16 @@ public class ConvertUtils {
             if (symbolInfoUpdate.getUnderlyingRate() != null) {
                 info.setUnderlyingRate(symbolInfoUpdate.getUnderlyingRate());
             }
-            if (StringUtils.isNotBlank(symbolInfoUpdate.getLastTradingDate())) {
-                try {
-                    info.setLastTradingDate(DefaultUtils.DATE_FORMAT().parse(symbolInfoUpdate.getLastTradingDate()));
-                } catch (ParseException e) {
-                    log.error("lastTradingDate invalid: {}", symbolInfoUpdate.getLastTradingDate());
-                }
+            if (symbolInfoUpdate.getLastTradingDate() != null) {
+                info.setLastTradingDate(symbolInfoUpdate.getLastTradingDate());
             }
         }
 
         // FUTURES/CW
         if (SymbolTypeEnum.FUTURES.equals(symbolInfoUpdate.getType())
                 || SymbolTypeEnum.CW.equals(symbolInfoUpdate.getType())) {
-            if (StringUtils.isNotBlank(symbolInfoUpdate.getMaturityDate())) {
-                try {
-                    info.setMaturityDate(DefaultUtils.DATE_FORMAT().parse(symbolInfoUpdate.getMaturityDate()));
-                } catch (ParseException e) {
-                    log.error("maturityDate invalid: {}", symbolInfoUpdate.getMaturityDate());
-                }
+            if (symbolInfoUpdate.getMaturityDate() != null) {
+                info.setMaturityDate(symbolInfoUpdate.getMaturityDate());
             }
             if (symbolInfoUpdate.getUnderlyingRate() != null) {
                 info.setUnderlyingRate(symbolInfoUpdate.getUnderlyingRate());
@@ -575,12 +567,8 @@ public class ConvertUtils {
             if (symbolInfoUpdate.getPtForeignerTotalSellValue() != null) {
                 info.setPtForeignerTotalSellValue(symbolInfoUpdate.getPtForeignerTotalSellValue());
             }
-            if (StringUtils.isNotBlank(symbolInfoUpdate.getFirstTradingDate())) {
-                try {
-                    info.setFirstTradingDate(DefaultUtils.DATE_FORMAT().parse(symbolInfoUpdate.getFirstTradingDate()));
-                } catch (ParseException e) {
-                    log.error("firstTradingDate invalid: {}", symbolInfoUpdate.getFirstTradingDate());
-                }
+            if (symbolInfoUpdate.getFirstTradingDate() != null) {
+                info.setFirstTradingDate(symbolInfoUpdate.getFirstTradingDate());
             }
             if (symbolInfoUpdate.getRemainDate() != null) {
                 info.setRemainDate(symbolInfoUpdate.getRemainDate());
