@@ -59,12 +59,14 @@ public class ThreadHandler<T> implements Runnable {
         log.info("start a thread handler {}", Thread.currentThread().getName());
         int continueExceptionOnTaking = 0;
         while (true) {
-            if (pause) {
-                this.pauseCallback.accept(this);
-                try {
-                    pauseLock.wait();
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
+            synchronized (this.pauseLock) {
+                if (pause) {
+                    this.pauseCallback.accept(this);
+                    try {
+                        pauseLock.wait();
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
                 }
             }
             T packet;
@@ -109,8 +111,10 @@ public class ThreadHandler<T> implements Runnable {
     }
 
     public void resume() {
-        this.pauseCallback = null;
-        this.pause = false;
-        this.pauseLock.notify();
+        synchronized (this.pauseLock) {
+            this.pauseCallback = null;
+            this.pause = false;
+            this.pauseLock.notify();
+        }
     }
 }

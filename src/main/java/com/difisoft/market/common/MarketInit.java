@@ -79,6 +79,7 @@ public class MarketInit {
                 command.setTotalSymbols(symbolInfoList.size());
                 settingClean.accept(command);
             }
+            symbolInfoUpdate.setCommand(command);
             kafkaSender.send(topic, "Update", symbolInfoUpdate);
             groupIndex++;
         }
