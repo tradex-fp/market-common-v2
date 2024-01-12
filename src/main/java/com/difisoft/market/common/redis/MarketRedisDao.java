@@ -139,13 +139,39 @@ public class MarketRedisDao {
                 symbolQuoteMinute);
     }
 
+    public void addSymbolQuoteMinutes(SymbolQuoteMinute ...symbolQuoteMinutes) {
+        if (symbolQuoteMinutes.length == 0) {
+            return;
+        }
+        SymbolQuoteMinute first = symbolQuoteMinutes[0];
+        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_MINUTE + "_" + first.getCode(),
+                symbolQuoteMinutes);
+    }
+
     public void addSymbolQuote(SymbolQuote symbolQuote) {
         this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE + "_" + symbolQuote.getCode(), symbolQuote);
+    }
+
+    public void addSymbolQuotes(SymbolQuote ...symbolQuotes) {
+        if (symbolQuotes.length == 0) {
+            return;
+        }
+        SymbolQuote first = symbolQuotes[0];
+        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE + "_" + first.getCode(), symbolQuotes);
     }
 
     public void addSymbolQuoteWrongOrder(SymbolQuote symbolQuote) {
         this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_WRONG_ORDER + "_" + symbolQuote.getCode(),
                 symbolQuote);
+    }
+
+    public void addSymbolQuoteWrongOrders(SymbolQuote ...symbolQuotes) {
+        if (symbolQuotes.length == 0) {
+            return;
+        }
+        SymbolQuote first = symbolQuotes[0];
+        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_WRONG_ORDER + "_" + first.getCode(),
+                symbolQuotes);
     }
 
     public void setCurrentQuoteMinute(SymbolQuoteMinute quoteMinute) throws JsonProcessingException {
@@ -156,12 +182,36 @@ public class MarketRedisDao {
         this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_BID_OFFER + "_" + bidOffer.getCode(), bidOffer);
     }
 
+    public void addBidOffers(BidOffer ...bidOffers) {
+        if (bidOffers.length == 0) {
+            return;
+        }
+        BidOffer first = bidOffers[0];
+        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_BID_OFFER + "_" + first.getCode(), bidOffers);
+    }
+
     public void addBidOfferOddLot(BidOfferOddLot bidOffer) {
         this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_BID_OFFER_ODD_LOT + "_" + bidOffer.getCode(), bidOffer);
     }
 
+    public void addBidOfferOddLots(BidOfferOddLot ...bidOffers) {
+        if (bidOffers.length == 0) {
+            return;
+        }
+        BidOfferOddLot first = bidOffers[0];
+        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_BID_OFFER_ODD_LOT + "_" + first.getCode(), bidOffers);
+    }
+
     public void addDealNotice(DealNotice dealNotice) {
         this.redisDao.leftPush(RedisConstant.REDIS_KEY_DEAL_NOTICE + "_" + dealNotice.getCode(), dealNotice);
+    }
+
+    public void addDealNotices(DealNotice ...dealNotices) {
+        if (dealNotices.length == 0) {
+            return;
+        }
+        DealNotice first = dealNotices[0];
+        this.redisDao.leftPush(RedisConstant.REDIS_KEY_DEAL_NOTICE + "_" + first.getCode(), dealNotices);
     }
 
     public void addAdvertised(Advertised advertised) {
