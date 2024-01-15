@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -54,14 +55,18 @@ public abstract class MonitorThreadHandler<T, H extends ThreadHandler<T>> extend
         }
     }
 
-    public void pauseAll(Consumer<MonitorThreadHandler<T, H>> finishCallback) {
+    public void pauseAll(BiConsumer<MonitorThreadHandler<T, H>, List<Throwable>> finishCallback) {
         AtomicInteger totalFinished = new AtomicInteger(0);
         int totalWait = this.threads.size();
         final MonitorThreadHandler<T, H> self = this;
+        final List<Throwable> errs = new ArrayList<>();
         this.threads.forEach(it -> {
-            it.pause(th -> {
+            it.pause((th, err) -> {
+                if (err != null) { // resumed
+                    errs.add(err);
+                }
                 if (totalFinished.incrementAndGet() == totalWait) {
-                    finishCallback.accept(self);
+                    finishCallback.accept(self, errs);
                 }
             });
         });

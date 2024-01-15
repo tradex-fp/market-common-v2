@@ -3,8 +3,11 @@ package com.difisoft.market.common.utils;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 @Slf4j
@@ -17,7 +20,7 @@ public class ThreadHandler<T> implements Runnable {
     private final Consumer<T> handler;
     private volatile boolean pause = false;
     private final Object pauseLock = new Object();
-    private Consumer<ThreadHandler<T>> pauseCallback;
+    private final List<BiConsumer<ThreadHandler<T>, Throwable>> pauseCallbacks = new ArrayList<>();
 
     public ThreadHandler(
             int index,
@@ -60,8 +63,9 @@ public class ThreadHandler<T> implements Runnable {
         int continueExceptionOnTaking = 0;
         while (true) {
             synchronized (this.pauseLock) {
-                if (pause) {
-                    this.pauseCallback.accept(this);
+                while (pause) {
+                    this.pauseCallbacks.forEach(it -> it.accept(this, null));
+                    this.pauseCallbacks.clear();
                     try {
                         pauseLock.wait();
                     } catch (InterruptedException e) {
@@ -105,16 +109,19 @@ public class ThreadHandler<T> implements Runnable {
     }
 
 
-    public void pause(Consumer<ThreadHandler<T>> pauseCallback) {
-        this.pauseCallback = pauseCallback;
-        this.pause = true;
+    public void pause(BiConsumer<ThreadHandler<T>, Throwable> pauseCallback) {
+        synchronized (this.pauseLock) {
+            this.pauseCallbacks.add(pauseCallback);
+            this.pause = true;
+        }
     }
 
     public void resume() {
         synchronized (this.pauseLock) {
-            this.pauseCallback = null;
+            this.pauseCallbacks.forEach(it -> it.accept(null, new RuntimeException("Resumed")));
+            this.pauseCallbacks.clear();
             this.pause = false;
-            this.pauseLock.notify();
+            this.pauseLock.notifyAll();
         }
     }
 }
