@@ -20,7 +20,8 @@ public class ThreadHandler<T> implements Runnable {
     private final Consumer<T> handler;
     private volatile boolean pause = false;
     private final Object pauseLock = new Object();
-    private final List<BiConsumer<ThreadHandler<T>, Throwable>> pauseCallbacks = new ArrayList<>();
+    private final List<Consumer<ThreadHandler<T>>> pauseCallbacks = new ArrayList<>();
+    private final List<Consumer<ThreadHandler<T>>> resumeCallbacks = new ArrayList<>();
 
     public ThreadHandler(
             int index,
@@ -63,14 +64,18 @@ public class ThreadHandler<T> implements Runnable {
         int continueExceptionOnTaking = 0;
         while (true) {
             synchronized (this.pauseLock) {
-                while (pause) {
-                    this.pauseCallbacks.forEach(it -> it.accept(this, null));
+                while (pause) { // wait can be wakeup because of some reasons
+                    this.pauseCallbacks.forEach(it -> it.accept(this));
                     this.pauseCallbacks.clear();
                     try {
                         pauseLock.wait();
                     } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
                     }
+                }
+                if (!pause) {
+                    this.resumeCallbacks.forEach(it -> it.accept(this));
+                    this.resumeCallbacks.clear();
                 }
             }
             T packet;
@@ -109,19 +114,29 @@ public class ThreadHandler<T> implements Runnable {
     }
 
 
-    public void pause(BiConsumer<ThreadHandler<T>, Throwable> pauseCallback) {
+    public void pause(Consumer<ThreadHandler<T>> pauseCallback) {
         synchronized (this.pauseLock) {
             this.pauseCallbacks.add(pauseCallback);
             this.pause = true;
         }
     }
 
-    public void resume() {
-        synchronized (this.pauseLock) {
-            this.pauseCallbacks.forEach(it -> it.accept(null, new RuntimeException("Resumed")));
-            this.pauseCallbacks.clear();
-            this.pause = false;
-            this.pauseLock.notifyAll();
-        }
+    public void resume(Consumer<ThreadHandler<T>> cb) {
+        this.resumeCallbacks.add(cb);
+        new Thread(() -> {
+            synchronized (this.pauseLock) {
+                this.pause = false;
+                this.pauseLock.notifyAll();
+            }
+        }).start();
+    }
+
+    public void resumeNoCb() {
+        new Thread(() -> {
+            synchronized (this.pauseLock) {
+                this.pause = false;
+                this.pauseLock.notifyAll();
+            }
+        }).start();
     }
 }
