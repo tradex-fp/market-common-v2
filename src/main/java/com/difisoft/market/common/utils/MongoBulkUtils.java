@@ -39,4 +39,25 @@ public class MongoBulkUtils {
             bulkOps.execute();
         }
     }
+
+    public static <E extends MappingMongo> void insertInBulk(MongoTemplate mongoTemplate, int batchSize, List<E> dataList, Class<E> clazz) {
+        if (dataList == null || dataList.isEmpty()) {
+            return;
+        }
+        BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, clazz);
+        int count = 0;
+
+        for (int i = 0; i < dataList.size(); i++) {
+            MappingMongo mappingMongo = dataList.get(i);
+            bulkOps.insert(mappingMongo);
+            count++;
+            if (count == batchSize) {
+                bulkOps.execute();
+                count = 0;
+            }
+        }
+        if (count > 0) {
+            bulkOps.execute();
+        }
+    }
 }
