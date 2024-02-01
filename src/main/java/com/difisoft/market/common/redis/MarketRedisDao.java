@@ -70,16 +70,34 @@ public class MarketRedisDao {
         return this.redisDao.listAll(RedisConstant.REDIS_KEY_SYMBOL_QUOTE + "_" + code, SymbolQuote.class);
     }
 
+    public Long symbolQuoteSize(String code) {
+        return this.redisDao.listSize(RedisConstant.REDIS_KEY_SYMBOL_QUOTE + "_" + code);
+    }
+
     public List<BidOffer> getAllBidOffer(String code) {
         return this.redisDao.listAll(RedisConstant.REDIS_KEY_SYMBOL_BID_OFFER + "_" + code, BidOffer.class);
+    }
+
+    public Long symbolBidOfferSize(String code) {
+        return this.redisDao.listSize(RedisConstant.REDIS_KEY_SYMBOL_BID_OFFER + "_" + code);
     }
 
     public List<SymbolQuoteMinute> getAllSymbolQuoteMinute(String code) {
         return this.redisDao.listAll(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_MINUTE + "_" + code, SymbolQuoteMinute.class);
     }
 
+
+    public Long symbolQuoteMinuteSize(String code) {
+        return this.redisDao.listSize(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_MINUTE + "_" + code);
+    }
+
     public List<Advertised> getAllAdvertised(String marketType) {
         return this.redisDao.listAll(RedisConstant.REDIS_KEY_ADVERTISED + "_" + marketType, Advertised.class);
+    }
+
+
+    public Long symbolAdvertisedSize(String code) {
+        return this.redisDao.listSize(RedisConstant.REDIS_KEY_ADVERTISED + "_" + code);
     }
 
     public List<DealNotice> getAllDealNotice(String marketType) {
