@@ -53,6 +53,7 @@ public class MongoBulkUtils {
             count++;
             if (count == batchSize) {
                 bulkOps.execute();
+                bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, clazz);
                 count = 0;
             }
         }
