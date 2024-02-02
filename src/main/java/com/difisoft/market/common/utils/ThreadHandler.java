@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.LinkedBlockingQueue;
-import java.util.function.BiConsumer;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 @Slf4j
@@ -51,7 +51,7 @@ public class ThreadHandler<T> implements Runnable {
 
     public T take() throws InterruptedException {
         if (blockingQueue != null) {
-            return blockingQueue.take();
+            return blockingQueue.poll(1, TimeUnit.SECONDS);
         } else {
             return this.concurrentQueue.poll();
         }
@@ -81,6 +81,7 @@ public class ThreadHandler<T> implements Runnable {
             T packet;
             try {
                 packet = this.take();
+                if (packet == null) continue;
             } catch (InterruptedException ie) {
                 log.error("got interrupted exception");
                 throw new RuntimeException(ie);

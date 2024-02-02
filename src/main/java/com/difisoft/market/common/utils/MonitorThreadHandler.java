@@ -57,6 +57,9 @@ public abstract class MonitorThreadHandler<T, H extends ThreadHandler<T>> extend
     public void pauseAll(Consumer<MonitorThreadHandler<T, H>> finishCallback) {
         AtomicInteger totalFinished = new AtomicInteger(0);
         int totalWait = this.threads.size();
+        if (totalWait == 0) {
+            finishCallback.accept(this);
+        }
         final MonitorThreadHandler<T, H> self = this;
         this.threads.forEach(it -> {
             it.pause(th -> {
