@@ -2,12 +2,16 @@ package com.difisoft.market.common.redis;
 
 import com.difisoft.market.common.constants.RedisConstant;
 import com.difisoft.market.model.v2.db.*;
+import com.difisoft.redis.RedisDao;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import lombok.Getter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.SortedSet;
 
+@Getter
 @Service
 public class MarketRedisDao {
     private final com.difisoft.redis.RedisDao redisDao;
@@ -68,6 +72,14 @@ public class MarketRedisDao {
 
     public List<SymbolQuote> getAllSymbolQuote(String code) {
         return this.redisDao.listAll(RedisConstant.REDIS_KEY_SYMBOL_QUOTE + "_" + code, SymbolQuote.class);
+    }
+
+    public List<SymbolQuote> getAllSymbolQuoteWrong(String code) {
+        return this.redisDao.listAll(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_WRONG_ORDER + "_" + code, SymbolQuote.class);
+    }
+
+    public List<SymbolQuote> getAllSymbolQuote(String code, String partition) {
+        return this.redisDao.listAll(RedisConstant.REDIS_KEY_SYMBOL_QUOTE + "_" + code + "_" + partition, SymbolQuote.class);
     }
 
     public Long symbolQuoteSize(String code) {
@@ -168,6 +180,43 @@ public class MarketRedisDao {
 
     public void addSymbolQuote(SymbolQuote symbolQuote) {
         this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE + "_" + symbolQuote.getCode(), symbolQuote);
+    }
+
+    public void addSymbolQuote(SymbolQuote symbolQuote, String partition) {
+        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE + "_" + symbolQuote.getCode() + "_" + partition, symbolQuote);
+    }
+
+    public void remakePartition(SortedSet<SymbolQuote> symbolQuotes, String code, String partition) {
+        String key = RedisConstant.REDIS_KEY_SYMBOL_QUOTE + "_" + code + "_" + partition;
+        this.redisDao.deleteAKey(key);
+        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE, code + "_" + partition, symbolQuotes);
+    }
+
+    public void moveDefaultToAPartition(SortedSet<SymbolQuote> symbolQuotes, String code, String partition) {
+        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE, code + "_" + partition, symbolQuotes);
+        this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_QUOTE + "_" + code);
+    }
+
+    public void moveKeyDefaultToAPartition(String code, String partition) {
+        String oldKey = RedisDao.combineKey(RedisConstant.REDIS_KEY_SYMBOL_QUOTE, code);
+        String newKey = RedisDao.combineKey(RedisConstant.REDIS_KEY_SYMBOL_QUOTE, RedisDao.combineKey(code, partition));
+        this.redisDao.renameKey(oldKey, newKey);
+    }
+
+    public void removeWrongOrderQuote(String code) {
+        this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_WRONG_ORDER, code);
+    }
+
+    public ListQuoteMeta getQuoteMeta(String code) {
+        return this.redisDao.get(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_META, ListQuoteMeta.class);
+    }
+
+    public void saveQuoteMeta(ListQuoteMeta meta) {
+        try {
+            this.redisDao.set(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_META, meta);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public void addSymbolQuotes(SymbolQuote ...symbolQuotes) {

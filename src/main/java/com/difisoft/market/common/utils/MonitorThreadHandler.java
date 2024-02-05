@@ -35,8 +35,13 @@ public abstract class MonitorThreadHandler<T, H extends ThreadHandler<T>> extend
         for (int i = 0; i < noOfThreads; i++) {
             threads.add(i, this.createThread(i));
         }
-        this.getOrderSymbols().forEach(it -> this.threadHandlerMap.put(it, this.getNextThread()));
+        this.getOrderSymbols().forEach(it -> putToThreadMap(it, this.getNextThread()));
         threads.forEach(t -> new Thread(t).start());
+    }
+
+    private void putToThreadMap(String code, H thread) {
+        this.threadHandlerMap.put(code, thread);
+        thread.getItems().add(code);
     }
 
     public void rcv(T item) {
@@ -45,7 +50,7 @@ public abstract class MonitorThreadHandler<T, H extends ThreadHandler<T>> extend
         H thread = this.threadHandlerMap.get(code);
         if (thread == null) {
             thread = this.getNextThread();
-            this.threadHandlerMap.put(code, thread);
+            this.putToThreadMap(code, thread);
         }
         try {
             thread.add(item);

@@ -1,10 +1,13 @@
 package com.difisoft.market.common.utils;
 
+import lombok.Getter;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -18,10 +21,19 @@ public class ThreadHandler<T> implements Runnable {
     private final LinkedBlockingQueue<T> blockingQueue;
     private final ConcurrentLinkedQueue<T> concurrentQueue;
     private final Consumer<T> handler;
+    private final Consumer<ThreadHandler<T>> scheduler;
+    private final Long schedulerInterval;
+    @Getter
+    private Long lastScheduledAt;
     private volatile boolean pause = false;
     private final Object pauseLock = new Object();
     private final List<Consumer<ThreadHandler<T>>> pauseCallbacks = new ArrayList<>();
     private final List<Consumer<ThreadHandler<T>>> resumeCallbacks = new ArrayList<>();
+
+    @Getter
+    private final Set<String> items = new HashSet<>();
+
+
 
     public ThreadHandler(
             int index,
@@ -34,6 +46,25 @@ public class ThreadHandler<T> implements Runnable {
         this.blockingQueue = queue;
         this.concurrentQueue = null;
         this.handler = handler;
+        this.scheduler = null;
+        this.schedulerInterval = null;
+    }
+
+    public ThreadHandler(
+            int index,
+            String name,
+            LinkedBlockingQueue<T> queue,
+            Consumer<T> handler,
+            Consumer<ThreadHandler<T>> scheduler,
+            Long schedulerIntervalInSecond
+    ) {
+        this.index = index;
+        this.name = name;
+        this.blockingQueue = queue;
+        this.concurrentQueue = null;
+        this.handler = handler;
+        this.scheduler = scheduler;
+        this.schedulerInterval = schedulerIntervalInSecond == null ? null : schedulerIntervalInSecond * 1000;
     }
 
     public ThreadHandler(
@@ -47,6 +78,25 @@ public class ThreadHandler<T> implements Runnable {
         this.concurrentQueue = queue;
         blockingQueue = null;
         this.handler = handler;
+        this.scheduler = null;
+        this.schedulerInterval = null;
+    }
+
+    public ThreadHandler(
+            int index,
+            String name,
+            ConcurrentLinkedQueue<T> queue,
+            Consumer<T> handler,
+            Consumer<ThreadHandler<T>> scheduler,
+            Long schedulerIntervalInSecond
+    ) {
+        this.index = index;
+        this.name = name;
+        this.concurrentQueue = queue;
+        blockingQueue = null;
+        this.handler = handler;
+        this.scheduler = scheduler;
+        this.schedulerInterval = schedulerIntervalInSecond == null ? null : schedulerIntervalInSecond * 1000;
     }
 
     public T take() throws InterruptedException {
@@ -103,6 +153,17 @@ public class ThreadHandler<T> implements Runnable {
             } catch (Exception e) {
                 log.error("fail to handle packet {}", packet, e);
             }
+            Long time = System.currentTimeMillis();
+            try {
+                if (schedulerInterval != null && scheduler != null) {
+                    if (this.lastScheduledAt == null || time - schedulerInterval >= this.lastScheduledAt) {
+                        scheduler.accept(this);
+                    }
+                }
+            } catch (Exception e) {
+                log.error("fail to execute scheduler {}-{}", this.lastScheduledAt, time, e);
+            }
+
         }
     }
 
