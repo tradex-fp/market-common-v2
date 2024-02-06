@@ -8,6 +8,7 @@ import lombok.Getter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.SortedSet;
 
@@ -169,7 +170,7 @@ public class MarketRedisDao {
                 symbolQuoteMinute);
     }
 
-    public void addSymbolQuoteMinutes(SymbolQuoteMinute ...symbolQuoteMinutes) {
+    public void addSymbolQuoteMinutes(SymbolQuoteMinute... symbolQuoteMinutes) {
         if (symbolQuoteMinutes.length == 0) {
             return;
         }
@@ -178,7 +179,7 @@ public class MarketRedisDao {
                 symbolQuoteMinutes);
     }
 
-    public void addSymbolQuoteMinutes(String code, List<SymbolQuoteMinute> symbolQuoteMinutes) {
+    public void addSymbolQuoteMinutes(String code, Collection<SymbolQuoteMinute> symbolQuoteMinutes) {
         if (symbolQuoteMinutes.isEmpty()) {
             return;
         }
@@ -187,6 +188,11 @@ public class MarketRedisDao {
 
     public void addSymbolQuote(SymbolQuote symbolQuote) {
         this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE + "_" + symbolQuote.getCode(), symbolQuote);
+    }
+
+    public void replaceSymbolQuotes(String code, Collection<SymbolQuote> symbolQuotes) {
+        this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_QUOTE, code);
+        this.addSymbolQuotes(code, symbolQuotes);
     }
 
     public void addSymbolQuote(SymbolQuote symbolQuote, String partition) {
@@ -226,7 +232,7 @@ public class MarketRedisDao {
         }
     }
 
-    public void addSymbolQuotes(SymbolQuote ...symbolQuotes) {
+    public void addSymbolQuotes(SymbolQuote... symbolQuotes) {
         if (symbolQuotes.length == 0) {
             return;
         }
@@ -234,12 +240,19 @@ public class MarketRedisDao {
         this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE + "_" + first.getCode(), symbolQuotes);
     }
 
+    public void addSymbolQuotes(String code, Collection<SymbolQuote> symbolQuotes) {
+        if (symbolQuotes.isEmpty()) {
+            return;
+        }
+        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE, code, symbolQuotes);
+    }
+
     public void addSymbolQuoteWrongOrder(SymbolQuote symbolQuote) {
         this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_WRONG_ORDER + "_" + symbolQuote.getCode(),
                 symbolQuote);
     }
 
-    public void addSymbolQuoteWrongOrders(SymbolQuote ...symbolQuotes) {
+    public void addSymbolQuoteWrongOrders(SymbolQuote... symbolQuotes) {
         if (symbolQuotes.length == 0) {
             return;
         }
@@ -248,7 +261,7 @@ public class MarketRedisDao {
                 symbolQuotes);
     }
 
-    public void addSymbolQuoteWrongOrders(String code, List<SymbolQuote> symbolQuotes) {
+    public void addSymbolQuoteWrongOrders(String code, Collection<SymbolQuote> symbolQuotes) {
         if (symbolQuotes.isEmpty()) {
             return;
         }
@@ -280,7 +293,7 @@ public class MarketRedisDao {
         this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_BID_OFFER + "_" + bidOffer.getCode(), bidOffer);
     }
 
-    public void addBidOffers(BidOffer ...bidOffers) {
+    public void addBidOffers(BidOffer... bidOffers) {
         if (bidOffers.length == 0) {
             return;
         }
@@ -292,7 +305,7 @@ public class MarketRedisDao {
         this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_BID_OFFER_ODD_LOT + "_" + bidOffer.getCode(), bidOffer);
     }
 
-    public void addBidOfferOddLots(BidOfferOddLot ...bidOffers) {
+    public void addBidOfferOddLots(BidOfferOddLot... bidOffers) {
         if (bidOffers.length == 0) {
             return;
         }
@@ -304,7 +317,7 @@ public class MarketRedisDao {
         this.redisDao.leftPush(RedisConstant.REDIS_KEY_DEAL_NOTICE + "_" + dealNotice.getCode(), dealNotice);
     }
 
-    public void addDealNotices(DealNotice ...dealNotices) {
+    public void addDealNotices(DealNotice... dealNotices) {
         if (dealNotices.length == 0) {
             return;
         }
