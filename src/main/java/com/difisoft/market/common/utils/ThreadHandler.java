@@ -5,9 +5,8 @@ import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -31,8 +30,7 @@ public class ThreadHandler<T> implements Runnable {
     private final List<Consumer<ThreadHandler<T>>> resumeCallbacks = new ArrayList<>();
 
     @Getter
-    private final Set<String> items = new HashSet<>();
-
+    private final ConcurrentHashMap<String, Boolean> items = new ConcurrentHashMap<>();
 
 
     public ThreadHandler(

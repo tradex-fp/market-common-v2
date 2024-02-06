@@ -41,7 +41,7 @@ public abstract class MonitorThreadHandler<T, H extends ThreadHandler<T>> extend
 
     private void putToThreadMap(String code, H thread) {
         this.threadHandlerMap.computeIfAbsent(code, s -> {
-            thread.getItems().add(code);
+            thread.getItems().computeIfAbsent(code, l -> true);
             return thread;
         });
     }
