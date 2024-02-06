@@ -273,7 +273,7 @@ public class MarketRedisDao {
 
     public boolean isHasQuoteRecover(String code) {
         String data = this.redisDao.get(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_MINUTE_RECOVER, code, String.class);
-        return !data.isEmpty();
+        return data != null && !data.isEmpty();
     }
 
     public void addBidOffer(BidOffer bidOffer) {
