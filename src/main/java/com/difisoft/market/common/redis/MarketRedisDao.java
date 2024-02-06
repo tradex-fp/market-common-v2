@@ -353,6 +353,10 @@ public class MarketRedisDao {
         this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_QUOTE + "_" + symbol);
     }
 
+    public void clearSymbolQuote(String symbol, String partition) {
+        this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_QUOTE, RedisDao.combineKey(symbol, partition));
+    }
+
     public void clearDealNotice(String marketType) {
         this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_DEAL_NOTICE + "_" + marketType);
     }
