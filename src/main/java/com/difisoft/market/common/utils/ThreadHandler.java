@@ -109,7 +109,7 @@ public class ThreadHandler<T> implements Runnable {
 
     @Override
     public void run() {
-        Thread.currentThread().setName(this.name + "-handler-" + this.index);
+        Thread.currentThread().setName(this.name + "-" + this.index);
         log.info("start a thread handler {}", Thread.currentThread().getName());
         int continueExceptionOnTaking = 0;
         while (true) {
@@ -131,7 +131,6 @@ public class ThreadHandler<T> implements Runnable {
             T packet;
             try {
                 packet = this.take();
-                if (packet == null) continue;
             } catch (InterruptedException ie) {
                 log.error("got interrupted exception");
                 throw new RuntimeException(ie);
@@ -148,20 +147,23 @@ public class ThreadHandler<T> implements Runnable {
                 continueExceptionOnTaking++;
                 continue;
             }
-            try {
-                this.handler.accept(packet);
-            } catch (Exception e) {
-                log.error("fail to handle packet {}", packet, e);
+            if (packet != null) {
+                try {
+                    this.handler.accept(packet);
+                } catch (Exception e) {
+                    log.error("fail to handle packet {}", packet, e);
+                }
             }
             Long time = System.currentTimeMillis();
-            try {
-                if (schedulerInterval != null && scheduler != null) {
-                    if (this.lastScheduledAt == null || time - schedulerInterval >= this.lastScheduledAt) {
+            if (schedulerInterval != null && scheduler != null) {
+                if (this.lastScheduledAt == null || time - schedulerInterval >= this.lastScheduledAt) {
+                    try {
                         scheduler.accept(this);
+                    } catch (Exception e) {
+                        log.error("fail to execute scheduler {}-{}", this.lastScheduledAt, time, e);
                     }
+                    this.lastScheduledAt = time;
                 }
-            } catch (Exception e) {
-                log.error("fail to execute scheduler {}-{}", this.lastScheduledAt, time, e);
             }
 
         }

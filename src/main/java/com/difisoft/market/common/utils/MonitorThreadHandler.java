@@ -40,8 +40,10 @@ public abstract class MonitorThreadHandler<T, H extends ThreadHandler<T>> extend
     }
 
     private void putToThreadMap(String code, H thread) {
-        this.threadHandlerMap.put(code, thread);
-        thread.getItems().add(code);
+        this.threadHandlerMap.computeIfAbsent(code, s -> {
+            thread.getItems().add(code);
+            return thread;
+        });
     }
 
     public void rcv(T item) {

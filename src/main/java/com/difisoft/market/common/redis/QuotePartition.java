@@ -31,7 +31,7 @@ public class QuotePartition implements DeEncoding {
         this.fromVolume = partition.fromVolume;
         this.toVolume = partition.toVolume;
         this.totalItems = partition.totalItems;
-        this.quotes = partition.quotes;
+        this.quotes.addAll(partition.quotes);
     }
 
     public QuotePartition(int partition) {

@@ -208,12 +208,12 @@ public class MarketRedisDao {
     }
 
     public ListQuoteMeta getQuoteMeta(String code) {
-        return this.redisDao.get(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_META, ListQuoteMeta.class);
+        return this.redisDao.get(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_META, code, ListQuoteMeta.class);
     }
 
-    public void saveQuoteMeta(ListQuoteMeta meta) {
+    public void saveQuoteMeta(String code, ListQuoteMeta meta) {
         try {
-            this.redisDao.set(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_META, meta);
+            this.redisDao.set(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_META, code, meta);
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }
@@ -239,6 +239,13 @@ public class MarketRedisDao {
         SymbolQuote first = symbolQuotes[0];
         this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_WRONG_ORDER + "_" + first.getCode(),
                 symbolQuotes);
+    }
+
+    public void addSymbolQuoteWrongOrders(String code, List<SymbolQuote> symbolQuotes) {
+        if (symbolQuotes.isEmpty()) {
+            return;
+        }
+        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_WRONG_ORDER + "_" + code, symbolQuotes);
     }
 
     public void setCurrentQuoteMinute(SymbolQuoteMinute quoteMinute) throws JsonProcessingException {
