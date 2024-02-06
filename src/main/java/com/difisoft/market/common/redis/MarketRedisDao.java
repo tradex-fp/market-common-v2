@@ -178,6 +178,13 @@ public class MarketRedisDao {
                 symbolQuoteMinutes);
     }
 
+    public void addSymbolQuoteMinutes(String code, List<SymbolQuoteMinute> symbolQuoteMinutes) {
+        if (symbolQuoteMinutes.isEmpty()) {
+            return;
+        }
+        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_MINUTE, code, symbolQuoteMinutes);
+    }
+
     public void addSymbolQuote(SymbolQuote symbolQuote) {
         this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE + "_" + symbolQuote.getCode(), symbolQuote);
     }
@@ -250,6 +257,23 @@ public class MarketRedisDao {
 
     public void setCurrentQuoteMinute(SymbolQuoteMinute quoteMinute) throws JsonProcessingException {
         this.redisDao.set(RedisConstant.REDIS_KEY_SYMBOL_CURRENT_MINUTE + "_" + quoteMinute.getCode(), quoteMinute);
+    }
+
+    public void addCodeToQuoteMinuteRecover(String code, Long ttl) {
+        try {
+            this.redisDao.set(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_MINUTE_RECOVER, code, "1", ttl == null ? 21600000 : ttl); // 6h
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void removeCodeToQuoteMinuteRecover(String code) {
+        this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_MINUTE_RECOVER, code);
+    }
+
+    public boolean isHasQuoteRecover(String code) {
+        String data = this.redisDao.get(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_MINUTE_RECOVER, code, String.class);
+        return !data.isEmpty();
     }
 
     public void addBidOffer(BidOffer bidOffer) {

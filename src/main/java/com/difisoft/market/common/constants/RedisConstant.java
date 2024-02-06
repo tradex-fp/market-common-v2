@@ -12,6 +12,7 @@ public interface RedisConstant {
     String REDIS_KEY_SYMBOL_QUOTE_WRONG_ORDER = "realtime_listQuote_wrongOrder";
     String REDIS_KEY_SYMBOL_BID_OFFER = "realtime_listBidOffer";
     String REDIS_KEY_SYMBOL_QUOTE_MINUTE = "realtime_listQuoteMinute";
+    String REDIS_KEY_SYMBOL_QUOTE_MINUTE_RECOVER = "realtime_quoteMinuteRecover";
 
     String REDIS_KEY_SYMBOL_BID_OFFER_ODD_LOT = "realtime_listBidOfferOddLot";
     String REDIS_KEY_DEAL_NOTICE = "realtime_listDealNotice";
