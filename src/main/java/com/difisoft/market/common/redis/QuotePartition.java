@@ -34,6 +34,22 @@ public class QuotePartition implements DeEncoding {
         this.quotes.addAll(partition.quotes);
     }
 
+    public QuotePartition(int partitionIndex, QuotePartition partition, int minimumSize) {
+        this.partition = partitionIndex;
+        if (partition.getQuotes().size() >= minimumSize * 2) {
+            this.fromVolume = partition.fromVolume;
+            this.toVolume = partition.toVolume;
+            this.totalItems = partition.totalItems;
+            this.quotes.addAll(partition.quotes);
+        } else {
+            Iterator<SymbolQuote> it = partition.getQuotes().iterator();
+            for (int i = 0; i < minimumSize; i++) {
+                this.add(it.next());
+                it.remove();
+            }
+        }
+    }
+
     public QuotePartition(int partition) {
         this.partition = partition;
     }
