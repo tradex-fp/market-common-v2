@@ -179,11 +179,11 @@ public class MarketRedisDao {
                 symbolQuoteMinutes);
     }
 
-    public void addSymbolQuoteMinutes(String code, Collection<SymbolQuoteMinute> symbolQuoteMinutes) {
+    public void addSymbolQuoteMinutes(Collection<SymbolQuoteMinute> symbolQuoteMinutes) {
         if (symbolQuoteMinutes.isEmpty()) {
             return;
         }
-        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_MINUTE, code, symbolQuoteMinutes);
+        symbolQuoteMinutes.forEach(this::addSymbolQuoteMinute);
     }
 
     public void addSymbolQuote(SymbolQuote symbolQuote) {
@@ -192,7 +192,7 @@ public class MarketRedisDao {
 
     public void replaceSymbolQuotes(String code, Collection<SymbolQuote> symbolQuotes) {
         this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_QUOTE, code);
-        this.addSymbolQuotes(code, symbolQuotes);
+        this.addSymbolQuotes(symbolQuotes);
     }
 
     public void addSymbolQuote(SymbolQuote symbolQuote, String partition) {
@@ -240,11 +240,11 @@ public class MarketRedisDao {
         this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE + "_" + first.getCode(), symbolQuotes);
     }
 
-    public void addSymbolQuotes(String code, Collection<SymbolQuote> symbolQuotes) {
+    public void addSymbolQuotes(Collection<SymbolQuote> symbolQuotes) {
         if (symbolQuotes.isEmpty()) {
             return;
         }
-        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE, code, symbolQuotes);
+        symbolQuotes.forEach(this::addSymbolQuote);
     }
 
     public void addSymbolQuoteWrongOrder(SymbolQuote symbolQuote) {
@@ -261,11 +261,11 @@ public class MarketRedisDao {
                 symbolQuotes);
     }
 
-    public void addSymbolQuoteWrongOrders(String code, Collection<SymbolQuote> symbolQuotes) {
+    public void addSymbolQuoteWrongOrders(Collection<SymbolQuote> symbolQuotes) {
         if (symbolQuotes.isEmpty()) {
             return;
         }
-        this.redisDao.leftPush(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_WRONG_ORDER + "_" + code, symbolQuotes);
+        symbolQuotes.forEach(this::addSymbolQuoteWrongOrder);
     }
 
     public void setCurrentQuoteMinute(SymbolQuoteMinute quoteMinute) throws JsonProcessingException {

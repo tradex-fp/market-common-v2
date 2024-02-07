@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -37,6 +38,10 @@ public abstract class MonitorThreadHandler<T, H extends ThreadHandler<T>> extend
         }
         this.getOrderSymbols().forEach(it -> putToThreadMap(it, this.getNextThread()));
         threads.forEach(t -> new Thread(t).start());
+    }
+
+    public void divideSymbolToThread(Collection<String> symbols) {
+        symbols.forEach(symbol -> putToThreadMap(symbol, this.getNextThread()));
     }
 
     private void putToThreadMap(String code, H thread) {
