@@ -21,6 +21,7 @@ public class ThreadHandler<T> implements Runnable {
     private final ConcurrentLinkedQueue<T> concurrentQueue;
     private final Consumer<T> handler;
     private final Consumer<ThreadHandler<T>> scheduler;
+    private final ConcurrentLinkedQueue<Consumer<ThreadHandler<T>>> executionQueue = new ConcurrentLinkedQueue<>();
     private final Long schedulerInterval;
     @Getter
     private Long lastScheduledAt;
@@ -152,6 +153,19 @@ public class ThreadHandler<T> implements Runnable {
                     log.error("fail to handle packet {}", packet, e);
                 }
             }
+            // run maximum 3 execution to not interrupt main function
+            for (int i = 0; i < 3; i++) {
+                try {
+                    Consumer<ThreadHandler<T>> execution = this.executionQueue.poll();
+                    if (execution != null) {
+                        execution.accept(this);
+                    } else {
+                        break;
+                    }
+                } catch (Exception e) {
+                    log.info("fail to run execution", e);
+                }
+            }
             Long time = System.currentTimeMillis();
             if (schedulerInterval != null && scheduler != null) {
                 if (this.lastScheduledAt == null || time - schedulerInterval >= this.lastScheduledAt) {
@@ -200,5 +214,9 @@ public class ThreadHandler<T> implements Runnable {
                 this.pauseLock.notifyAll();
             }
         }).start();
+    }
+
+    public void registerExecution(Consumer<ThreadHandler<T>> executor) {
+        this.executionQueue.add(executor);
     }
 }

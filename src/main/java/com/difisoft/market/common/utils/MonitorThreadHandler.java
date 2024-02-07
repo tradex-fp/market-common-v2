@@ -36,16 +36,17 @@ public abstract class MonitorThreadHandler<T, H extends ThreadHandler<T>> extend
         for (int i = 0; i < noOfThreads; i++) {
             threads.add(i, this.createThread(i));
         }
-        this.getOrderSymbols().forEach(it -> putToThreadMap(it, this.getNextThread()));
+        this.getOrderSymbols().forEach(this::getOrPut);
         threads.forEach(t -> new Thread(t).start());
     }
 
     public void divideSymbolToThread(Collection<String> symbols) {
-        symbols.forEach(symbol -> putToThreadMap(symbol, this.getNextThread()));
+        symbols.forEach(this::getOrPut);
     }
 
-    private void putToThreadMap(String code, H thread) {
-        this.threadHandlerMap.computeIfAbsent(code, s -> {
+    private H getOrPut(String code) {
+        return this.threadHandlerMap.computeIfAbsent(code, s -> {
+            H thread = this.getNextThread();
             thread.getItems().computeIfAbsent(code, l -> true);
             return thread;
         });
@@ -54,11 +55,7 @@ public abstract class MonitorThreadHandler<T, H extends ThreadHandler<T>> extend
     public void rcv(T item) {
         this.rcvRealtimeMsg(item);
         String code = this.getCode.apply(item);
-        H thread = this.threadHandlerMap.get(code);
-        if (thread == null) {
-            thread = this.getNextThread();
-            this.putToThreadMap(code, thread);
-        }
+        H thread = this.getOrPut(code);
         try {
             thread.add(item);
         } catch (Exception e) {
@@ -80,6 +77,10 @@ public abstract class MonitorThreadHandler<T, H extends ThreadHandler<T>> extend
                 }
             });
         });
+    }
+
+    public void registerExecution(String code, Consumer<ThreadHandler<T>> execution) {
+        this.getOrPut(code).registerExecution(execution);
     }
 
     public void resumeAll(Consumer<MonitorThreadHandler<T, H>> finishCallback) {

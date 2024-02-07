@@ -658,7 +658,7 @@ public class ConvertUtils {
         symbolQuoteMinute.setTradingValue(symbolQuote.getTradingValue());
         symbolQuoteMinute.setPeriodTradingVolume(symbolQuote.getMatchingVolume());
         symbolQuoteMinute.setDate(symbolQuote.getDate());
-        symbolQuoteMinute.setMilliseconds(symbolQuote.getMilliseconds());
+        symbolQuoteMinute.setMilliseconds((symbolQuote.getMilliseconds() / 1000) * 1000);
         symbolQuoteMinute.setId(symbolQuote.getCode() + "_"
                 + DefaultUtils.DATE_FORMAT().format(symbolQuoteMinute.getDate()) + hourMinute);
     }
@@ -672,7 +672,6 @@ public class ConvertUtils {
         minute.setTradingValue(symbolQuote.getTradingValue());
         minute.setPeriodTradingVolume(minute.getPeriodTradingVolume() + symbolQuote.getMatchingVolume());
         minute.setDate(symbolQuote.getDate());
-        minute.setMilliseconds(symbolQuote.getMilliseconds());
     }
 
     public static void updateDailyByQuote(SymbolDaily daily, SymbolQuote symbolQuote) {
