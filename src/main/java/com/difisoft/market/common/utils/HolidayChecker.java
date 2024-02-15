@@ -74,7 +74,6 @@ public class HolidayChecker extends TimerTask {
 
     public boolean isHoliday(ZonedDateTime now) {
         this.checkAndLog(this.holidays);
-        System.out.println(now);
         for (HolidayItem item : this.holidays) {
             if ((now.isAfter(item.startTime) || now.isEqual(item.startTime)) && (now.isBefore(item.endTime) || now.isEqual(item.endTime))) {
                 return true;
@@ -142,7 +141,6 @@ public class HolidayChecker extends TimerTask {
         if (!allSame) {
             log.info("holiday list are: {}", this.holidays.stream().map(it -> String.format("%s -> %s", it.startTime.toString(), it.endTime.toString())).collect(Collectors.joining(" | ")));
         }
-        System.out.println(this.holidays.stream().map(it -> String.format("%s -> %s", it.startTime.toString(), it.endTime.toString())).collect(Collectors.joining(" | ")));
     }
 
     private void reUpdateHolidays(List<HolidayItem> holidays) {
