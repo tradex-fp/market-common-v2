@@ -1,0 +1,15 @@
+[
+  {
+    "year": 2024,
+    "eventHoliday": "LUNAR_NEW_YEAR",
+    "startDate": "2024-02-08",
+    "endDate": "2024-02-14"
+  },
+  {
+    "year": 2024,
+    "eventHoliday": "LUNAR_NEW_YEAR",
+    "startDate": "2024-02-15",
+    "endDate": "2024-02-18",
+    "zoneId": "-05:00"
+  }
+]
