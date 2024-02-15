@@ -35,14 +35,17 @@ public class HolidayChecker extends TimerTask {
     }
 
     public void start() {
+        this.start(null);
+    }
+
+    public void start(Long downloadInterval) {
         if (!StringUtils.hasText(this.url)) {
             return;
         }
         if (!this.loadFromCache()) {
             this.loadFromUrl();
         }
-//        new Timer().schedule(this, 0L, 300000); // 5 minutes
-        new Timer().schedule(this, 0L, 30000); // 5 minutes
+        new Timer().schedule(this, 0L, downloadInterval == null ? 300000 : downloadInterval);
     }
 
     public void startWithoutScheduler() {
