@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.SortedSet;
 
 @Getter
@@ -353,24 +354,64 @@ public class MarketRedisDao {
         this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_QUOTE + "_" + symbol);
     }
 
+    public Set<String> clearAllSymbolQuote() {
+        Set<String> keys = this.redisDao.getAllKeys(RedisConstant.REDIS_KEY_SYMBOL_QUOTE + "_*");
+        this.redisDao.deleteAllKey(keys);
+        return keys;
+    }
+
+    public Set<String> clearAllSymbolQuoteMeta() {
+        Set<String> metaKeys = this.redisDao.getAllKeys(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_META + "_*");
+        this.redisDao.deleteAllKey(metaKeys);
+        return metaKeys;
+    }
+
     public void clearSymbolQuote(String symbol, String partition) {
         this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_QUOTE, RedisDao.combineKey(symbol, partition));
+    }
+
+    public void clearSymbolQuoteMeta(String symbol) {
+        this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_META, symbol);
     }
 
     public void clearDealNotice(String marketType) {
         this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_DEAL_NOTICE + "_" + marketType);
     }
 
+    public Set<String> clearAllDealNotice() {
+        Set<String> keys = this.redisDao.getAllKeys(RedisConstant.REDIS_KEY_DEAL_NOTICE + "_*");
+        this.redisDao.deleteAllKey(keys);
+        return keys;
+    }
+
     public void clearAdvertised(String marketType) {
         this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_ADVERTISED + "_" + marketType);
+    }
+
+    public Set<String> clearAllAdvertised() {
+        Set<String> keys = this.redisDao.getAllKeys(RedisConstant.REDIS_KEY_ADVERTISED + "_*");
+        this.redisDao.deleteAllKey(keys);
+        return keys;
     }
 
     public void clearSymbolQuoteMinute(String symbol) {
         this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_MINUTE + "_" + symbol);
     }
 
+    public Set<String> clearAllQuoteMinute() {
+        Set<String> keys = this.redisDao.getAllKeys(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_MINUTE + "_*");
+        this.redisDao.deleteAllKey(keys);
+        return keys;
+    }
+
     public void clearBidOffer(String symbol) {
         this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_BID_OFFER + "_" + symbol);
+    }
+
+    public Set<String> clearAllBidOffer() {
+        Set<String> keys = this.redisDao.getAllKeys(RedisConstant.REDIS_KEY_SYMBOL_BID_OFFER + "_*");
+        this.redisDao.deleteAllKey(keys);
+        return keys;
     }
 
     public void clearMarketStatistic() {
