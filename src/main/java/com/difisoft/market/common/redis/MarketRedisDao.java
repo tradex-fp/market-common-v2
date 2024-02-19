@@ -366,6 +366,18 @@ public class MarketRedisDao {
         return metaKeys;
     }
 
+    public Set<String> clearAllSymbolQuoteWrongOrder() {
+        Set<String> metaKeys = this.redisDao.getAllKeys(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_WRONG_ORDER + "_*");
+        this.redisDao.deleteAllKey(metaKeys);
+        return metaKeys;
+    }
+
+    public Set<String> clearAllSymbolQuoteRecoverMinute() {
+        Set<String> metaKeys = this.redisDao.getAllKeys(RedisConstant.REDIS_KEY_SYMBOL_QUOTE_MINUTE_RECOVER + "_*");
+        this.redisDao.deleteAllKey(metaKeys);
+        return metaKeys;
+    }
+
     public void clearSymbolQuote(String symbol, String partition) {
         this.redisDao.deleteAKey(RedisConstant.REDIS_KEY_SYMBOL_QUOTE, RedisDao.combineKey(symbol, partition));
     }
