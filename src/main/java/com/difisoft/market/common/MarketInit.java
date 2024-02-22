@@ -173,6 +173,11 @@ public class MarketInit {
         MarketInit.uploadMarketDataFile(symbolInfos, objectMapper, fileService, conf);
     }
 
+    public String uploadFile(String fileName) {
+        File file = new File(fileName);
+        return fileService.uploadFile(file, conf.getSymbolStaticBucket(), "market_data/" + fileName, false);
+    }
+
     public static void uploadMarketDataFile(Collection<SymbolInfo> symbolInfos, ObjectMapper objectMapper, FileService fileService, Conf conf) {
         List<MarketDataResponse> list = symbolInfos.stream().sorted((v1, v2) -> {
                     if (v1.getType() == v2.getType()) {
