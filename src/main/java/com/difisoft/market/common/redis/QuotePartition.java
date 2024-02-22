@@ -36,11 +36,12 @@ public class QuotePartition implements DeEncoding {
 
     public QuotePartition(int partitionIndex, QuotePartition partition, int minimumSize) {
         this.partition = partitionIndex;
-        if (partition.getQuotes().size() >= minimumSize * 2) {
+        if (partition.getQuotes().size() <= minimumSize * 2) {
             this.fromVolume = partition.fromVolume;
             this.toVolume = partition.toVolume;
             this.totalItems = partition.totalItems;
             this.quotes.addAll(partition.quotes);
+            partition.quotes.clear();
         } else {
             Iterator<SymbolQuote> it = partition.getQuotes().iterator();
             for (int i = 0; i < minimumSize; i++) {
@@ -48,6 +49,27 @@ public class QuotePartition implements DeEncoding {
                 it.remove();
             }
         }
+        if (partition.getQuotes().isEmpty()) {
+            partition.setFromVolume(this.getToVolume() + 1);
+            partition.setToVolume(this.getToVolume() + 1);
+            partition.setTotalItems(0);
+        } else {
+            partition.reCalculateByQuote();
+        }
+    }
+
+    public void reCalculateByQuote() {
+        this.fromVolume = 0;
+        this.toVolume = 0;
+        this.getQuotes().forEach(it -> {
+            if (this.fromVolume == 0 || this.fromVolume > it.getTradingVolume()) {
+                this.fromVolume = it.getTradingVolume();
+            }
+            if (this.toVolume == 0 || this.toVolume < it.getTradingVolume()) {
+                this.toVolume = it.getTradingVolume();
+            }
+        });
+        this.totalItems = this.quotes.size();
     }
 
     public QuotePartition(int partition) {
