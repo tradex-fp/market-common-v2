@@ -151,7 +151,7 @@ public class HolidayChecker extends TimerTask {
                 it.endTime = parseDate(it.endDate, false, zone);
             } else {
                 it.startTime = parseVnDate(it.startDate, true);
-                it.endTime = parseVnDate(it.startDate, false);
+                it.endTime = parseVnDate(it.endDate, false);
             }
         });
     }
@@ -233,7 +233,7 @@ public class HolidayChecker extends TimerTask {
     }
 
     public static void main(String[] args) {
-        HolidayChecker checker = new HolidayChecker(new ObjectMapper(), "http://localhost:8000/holidays.json", "ho.json");
+        HolidayChecker checker = new HolidayChecker(new ObjectMapper(), "https://nhsvbackendpro.nhsv.vn/mts/holidays.json", "ho.json");
         checker.start();
 //        checker.startWithoutScheduler();
         System.out.println(checker.isHoliday());
