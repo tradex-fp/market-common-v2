@@ -2,6 +2,7 @@ package com.difisoft.market.common.redis;
 
 import com.difisoft.market.common.constants.RedisConstant;
 import com.difisoft.market.model.v2.db.*;
+import com.difisoft.market.model.v2.redis.MarketSession;
 import com.difisoft.redis.RedisDao;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import lombok.Getter;
@@ -59,8 +60,17 @@ public class MarketRedisDao {
         return this.redisDao.hGetAll(RedisConstant.REDIS_KEY_MARKET_STATUS, MarketStatus.class);
     }
 
+    public List<MarketSession> getAllMarketSession() {
+        return this.redisDao.hGetAll(RedisConstant.REDIS_KEY_MARKET_STATUS, MarketSession.class);
+    }
+
     public void delMarketStatus(MarketStatus marketStatus) {
         String key = marketStatus.getMarket() + "_" + marketStatus.getType();
+        this.redisDao.hDel(RedisConstant.REDIS_KEY_MARKET_STATUS, key);
+    }
+
+    public void delMarketStatus(MarketSession marketSession) {
+        String key = marketSession.getMarket() + "_" + marketSession.getType();
         this.redisDao.hDel(RedisConstant.REDIS_KEY_MARKET_STATUS, key);
     }
 
@@ -332,6 +342,10 @@ public class MarketRedisDao {
 
     public void setMarketStatus(MarketStatus marketStatus) {
         this.redisDao.saveToMap(RedisConstant.REDIS_KEY_MARKET_STATUS, marketStatus.getId(), marketStatus);
+    }
+
+    public void setMarketStatus(MarketSession marketSession) {
+        this.redisDao.saveToMap(RedisConstant.REDIS_KEY_MARKET_STATUS, marketSession.getId(), marketSession);
     }
 
     public void clearSymbolInfo() {
