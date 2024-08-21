@@ -1,6 +1,8 @@
 package com.difisoft.market.common.redis;
 
 import com.difisoft.market.common.constants.RedisConstant;
+import com.difisoft.market.model.constant.MarketStatusType;
+import com.difisoft.market.model.constant.MarketTypeEnum;
 import com.difisoft.market.model.v2.db.*;
 import com.difisoft.market.model.v2.redis.MarketSession;
 import com.difisoft.redis.RedisDao;
@@ -58,6 +60,14 @@ public class MarketRedisDao {
 
     public List<MarketStatus> getAllMarketStatus() {
         return this.redisDao.hGetAll(RedisConstant.REDIS_KEY_MARKET_STATUS, MarketStatus.class);
+    }
+
+    public MarketStatus getMarketStatus(String exchange, MarketStatusType drOrEqtType) {
+        return this.redisDao.hGet(RedisConstant.REDIS_KEY_MARKET_STATUS, exchange + "_" + drOrEqtType, MarketStatus.class);
+    }
+
+    public MarketSession getMarketSession(MarketTypeEnum exchange, MarketStatusType drOrEqtType) {
+        return this.redisDao.hGet(RedisConstant.REDIS_KEY_MARKET_STATUS, exchange + "_" + drOrEqtType, MarketSession.class);
     }
 
     public List<MarketSession> getAllMarketSession() {
