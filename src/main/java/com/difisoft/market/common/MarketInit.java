@@ -94,6 +94,7 @@ public class MarketInit {
                     collect(Collectors.toMap(SymbolInfoRoller::getId, Function.identity()));
             log.warn("total roller: {}", symbolInfoRollerMap.size());
             symbolInfoList.forEach(it -> {
+                log.warn("SymbolInfo Item {}", it);
                 if (it != null && it.getId() != null) {
                     SymbolInfoRoller roller = symbolInfoRollerMap.get(it.getId());
                     if (roller != null) {
@@ -109,10 +110,13 @@ public class MarketInit {
                 collect(Collectors.toMap(SymbolInfo::getId, Function.identity()));
         List<String> addedSymbols = new ArrayList<>();
         symbolInfoList.forEach(it -> {
-            if (oldSymbolInfoMap.containsKey(it.getId())) {
-                oldSymbolInfoMap.remove(it.getId());
-            } else {
-                addedSymbols.add(it.getId());
+            log.warn("SymbolInfo Item {}", it);
+            if (it != null && it.getId() != null) {
+                if (oldSymbolInfoMap.containsKey(it.getId())) {
+                    oldSymbolInfoMap.remove(it.getId());
+                } else {
+                    addedSymbols.add(it.getId());
+                }
             }
         });
         log.warn("added {} new symbols: {}", addedSymbols.size(), addedSymbols);
