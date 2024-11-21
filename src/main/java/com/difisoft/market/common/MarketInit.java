@@ -94,9 +94,11 @@ public class MarketInit {
                     collect(Collectors.toMap(SymbolInfoRoller::getId, Function.identity()));
             log.warn("total roller: {}", symbolInfoRollerMap.size());
             symbolInfoList.forEach(it -> {
-                SymbolInfoRoller roller = symbolInfoRollerMap.get(it.getId());
-                if (roller != null) {
-                    it.update(roller);
+                if (it != null && it.getId() != null) {
+                    SymbolInfoRoller roller = symbolInfoRollerMap.get(it.getId());
+                    if (roller != null) {
+                        it.update(roller);
+                    }
                 }
             });
         } catch (Exception e) {
