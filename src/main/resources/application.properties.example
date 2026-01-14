@@ -1,0 +1,44 @@
+# PostgreSQL Database Configuration
+# Copy this file to application.properties and update with your database credentials
+
+# DataSource Configuration
+spring.datasource.url=jdbc:postgresql://localhost:5432/market_db
+spring.datasource.username=your_username
+spring.datasource.password=your_password
+spring.datasource.driver-class-name=org.postgresql.Driver
+
+# Connection Pool Settings
+spring.datasource.hikari.maximum-pool-size=10
+spring.datasource.hikari.minimum-idle=5
+spring.datasource.hikari.connection-timeout=20000
+spring.datasource.hikari.idle-timeout=300000
+spring.datasource.hikari.max-lifetime=1200000
+
+# JPA/Hibernate Configuration
+spring.jpa.hibernate.ddl-auto=validate
+# Options: none, validate, update, create, create-drop
+# - none: No schema management
+# - validate: Validate schema on startup (recommended for production)
+# - update: Update schema on startup (use with caution)
+# - create: Create schema on startup (drops existing)
+# - create-drop: Create on startup, drop on shutdown
+
+spring.jpa.show-sql=false
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
+spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.properties.hibernate.use_sql_comments=true
+
+# JPA Properties
+spring.jpa.properties.hibernate.jdbc.batch_size=20
+spring.jpa.properties.hibernate.order_inserts=true
+spring.jpa.properties.hibernate.order_updates=true
+spring.jpa.properties.hibernate.jdbc.batch_versioned_data=true
+
+# Schema Management
+spring.jpa.properties.hibernate.default_schema=public
+spring.sql.init.mode=never
+# Set to 'always' if you want to run schema.sql on startup
+
+# Logging
+logging.level.org.hibernate.SQL=DEBUG
+logging.level.org.hibernate.type.descriptor.sql.BasicBinder=TRACE

@@ -168,11 +168,11 @@ public class MarketInit {
             }
         });
         indexStockListRepository.deleteById(conf.getIndexName().getHnx());
-        indexStockListRepository.insert(hnxIndexStockList);
+        indexStockListRepository.save(hnxIndexStockList);
         indexStockListRepository.deleteById(conf.getIndexName().getVn());
-        indexStockListRepository.insert(vnIndexStockList);
+        indexStockListRepository.save(vnIndexStockList);
         indexStockListRepository.deleteById(conf.getIndexName().getUpcom());
-        indexStockListRepository.insert(upcomIndexStockList);
+        indexStockListRepository.save(upcomIndexStockList);
     }
 
     public void uploadMarketDataFile(Collection<SymbolInfo> symbolInfos) {
