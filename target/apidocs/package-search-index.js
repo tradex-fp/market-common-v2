@@ -1,1 +1,0 @@
-packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"com.difisoft.market.common"},{"l":"com.difisoft.market.common.constants"},{"l":"com.difisoft.market.common.redis"},{"l":"com.difisoft.market.common.repository"},{"l":"com.difisoft.market.common.utils"}];updateSearchResults();
