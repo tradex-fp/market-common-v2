@@ -6,7 +6,7 @@
 
     <groupId>io.github.difisoft-vn</groupId>
     <artifactId>market-common-v2</artifactId>
-    <version>1.0.1</version>
+    <version>1.0.2</version>
     <packaging>jar</packaging>
     
     <name>Market Common V2</name>
@@ -47,7 +47,7 @@
         <dependency>
             <groupId>io.github.difisoft-vn</groupId>
             <artifactId>market-model</artifactId>
-            <version>1.0.1</version>
+            <version>1.0.2</version>
         </dependency>
 
         <dependency>
